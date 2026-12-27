@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>התוכנות של דודו</title>
+<meta name="description" content="כל התוכנות והאפליקציות של דודו: הורדה, התקנה ושליחה בוואטסאפ">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="התוכנות שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="התוכנות של דודו">
+<meta property="og:description" content="הורדה והתקנה בלחיצה, בלי התחברות">
+<meta property="og:image" content="https://duduyag.github.io/apps/icon-512.png">
+<style>
+:root{
+  --bg:#f4f1ea; --card:#fff; --ink:#1b2422; --muted:#5f6b68; --line:#e2ddd2;
+  --brand:#0f3d3e; --brand2:#1f6f6b; --accent:#e8a33d; --wa:#1f9d55; --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121716;--card:#1b2321;--ink:#eef2f0;--muted:#9aa7a3;--line:#2b3532;--brand:#9fd6cf;--brand2:#6cc0b6}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI","Heebo",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+header{background:#0f3d3e;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;position:relative}
+header h1{margin:0;font-size:1.6rem;letter-spacing:-.01em}
+header p{margin:.25rem 0 0;color:#cfe4df;font-size:.95rem}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:999px;padding:.62rem 1rem;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:inherit;min-height:44px}
+.btn:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-light{background:rgba(255,255,255,.14);color:#fff}
+.btn-primary{background:var(--brand2);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+.search{width:100%;padding:.8rem 1rem;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1rem;margin:4px 0 6px}
+section h2{font-size:1.05rem;color:var(--muted);margin:22px 4px 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:right;font:inherit;color:inherit;width:100%}
+.card:hover{border-color:var(--brand2)}
+.ic{font-size:1.7rem;width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
+.card h3{margin:0;font-size:1.02rem}
+.card p{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font-size:.75rem;background:var(--bg);color:var(--muted);border-radius:6px;padding:1px 7px;margin-top:6px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:92vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));z-index:11;transform:translateY(105%);transition:transform .22s ease;max-width:720px;margin:0 auto}
+.open .scrim{display:block}.open .sheet{transform:none}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet-head{display:flex;gap:12px;align-items:center}
+.sheet h2{margin:0;font-size:1.3rem}
+.close{margin-inline-start:auto;background:var(--bg);border:0;border-radius:50%;width:40px;height:40px;font-size:1.3rem;cursor:pointer;color:var(--ink)}
+.dl{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.dl .btn{justify-content:center;border-radius:12px;font-size:1.05rem;padding:.85rem}
+.dl small{font-weight:400;opacity:.85}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share-row .btn{justify-content:center;border-radius:12px}
+ol.steps{padding-inline-start:1.3rem;margin:8px 0}
+ol.steps li{margin:.35rem 0}
+.note{background:#fff6e5;color:#6b4a10;border-radius:10px;padding:.6rem .8rem;font-size:.9rem;margin-top:10px}
+@media (prefers-color-scheme:dark){.note{background:#3a2e17;color:#f3d9a6}}
+.label{font-weight:700;margin:16px 0 6px;font-size:.95rem}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1b2422;color:#fff;padding:.6rem 1rem;border-radius:999px;display:none;z-index:20}
+.install-hint{display:none;margin-top:10px;font-size:.88rem;color:#cfe4df}
+footer{color:var(--muted);text-align:center;font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>התוכנות של דודו</h1>
+  <p>מורידים ומתקינים בלחיצה, בלי התחברות. אפשר לשלוח כל תוכנה בוואטסאפ.</p>
+  <div class="top-actions">
+    <button class="btn btn-wa" id="shareHubWa">🟢 שלח את העמוד בוואטסאפ</button>
+    <button class="btn btn-light" id="shareHubSms">💬 בהודעה</button>
+    <button class="btn btn-light" id="shareHub">⤴︎ שיתוף</button>
+    <button class="btn btn-light" id="installBtn" hidden>📲 התקן כאפליקציה</button>
+  </div>
+  <div class="install-hint" id="iosHint">כדי להתקין באייפון: שיתוף ⬆️ ← "הוסף למסך הבית".</div>
+</header>
+<main>
+  <input class="search" id="q" type="search" placeholder="חיפוש תוכנה…" aria-label="חיפוש תוכנה">
+  <div id="list"></div>
+</main>
+<footer>duduyag.github.io/apps · הקבצים מאוחסנים ב-GitHub של דודו</footer>
+
+<div id="sheetWrap">
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" id="sheet">
+    <div class="sheet-head">
+      <div class="ic" id="sIcon"></div>
+      <div><h2 id="sTitle"></h2><div class="tag" id="sVer"></div></div>
+      <button class="close" id="sClose" aria-label="סגירה">✕</button>
+    </div>
+    <p id="sDesc"></p>
+    <div class="dl" id="sDl"></div>
+    <div class="label">שליחה למחשב או לטלפון אחר</div>
+    <div class="share-row">
+      <button class="btn btn-wa" id="sWa">🟢 וואטסאפ</button>
+      <button class="btn btn-ghost" id="sSms">💬 הודעה</button>
+      <button class="btn btn-ghost" id="sShare">⤴︎ שיתוף</button>
+      <button class="btn btn-ghost" id="sCopy">📋 העתק קישור</button>
+    </div>
+    <div id="sStepsWrap"><div class="label">איך מתקינים</div><ol class="steps" id="sSteps"></ol></div>
+    <div id="sNote" class="note" hidden></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="apps.js"></script>
+<script>
+const BASE = location.origin + location.pathname.replace(/index\.html$/, "");
+const $ = s => document.querySelector(s);
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",1800)}
+function wa(text){location.href="https://wa.me/?text="+encodeURIComponent(text)}
+function sms(text){location.href=(isIOS?"sms:&body=":"sms:?body=")+encodeURIComponent(text)}
+async function share(title,text,url){
+  if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==="AbortError")return}}
+  copy(url);
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("הקישור הועתק")}catch(e){prompt("העתק את הקישור:",t)}}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const hubText = "כל התוכנות של דודו להורדה והתקנה:\n" + BASE;
+$("#shareHubWa").onclick=()=>wa(hubText);
+$("#shareHubSms").onclick=()=>sms(hubText);
+$("#shareHub").onclick=()=>share("התוכנות של דודו","כל התוכנות להורדה והתקנה",BASE);
+
+function render(){
+  const q=$("#q").value.trim().toLowerCase();
+  let html="";
+  for(const c of CATEGORIES){
+    const items=APPS.filter(a=>a.cat===c.id && (!q || (a.name+" "+a.desc).toLowerCase().includes(q)));
+    if(!items.length) continue;
+    html+=`<section><h2>${c.title}</h2><div class="grid">`+items.map(a=>`
+      <button class="card" data-id="${a.id}">
+        <span class="ic" aria-hidden="true">${a.icon}</span>
+        <span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>
+        <span class="tag">${a.files? "⬇︎ הורדה" + (a.version? " · "+esc(a.version):"") : "🌐 פתיחה / הוספה למסך הבית"}</span></span>
+      </button>`).join("")+`</div></section>`;
+  }
+  $("#list").innerHTML=html||`<div class="empty">לא נמצאה תוכנה</div>`;
+}
+$("#q").addEventListener("input",render);
+$("#list").addEventListener("click",e=>{const c=e.target.closest(".card");if(c) location.hash=c.dataset.id});
+
+let current=null;
+function openSheet(a){
+  current=a;
+  $("#sIcon").textContent=a.icon; $("#sTitle").textContent=a.name;
+  $("#sVer").textContent=a.version?"גרסה "+a.version:(a.open?"אתר":"");
+  $("#sDesc").textContent=a.desc;
+  let dl="";
+  if(a.files) dl=a.files.map(f=>`<a class="btn ${f.alt?"btn-ghost":"btn-primary"}" href="${f.url}" download>⬇︎ ${esc(f.label)} <small>${f.size||""}</small></a>`).join("");
+  if(a.open) dl+=`<a class="btn btn-primary" href="${a.open}" target="_blank" rel="noopener">🌐 פתיחה</a>`;
+  if(a.files) dl+=`<button class="btn btn-ghost" id="sDirect">🔗 שלח קישור ישיר לקובץ בוואטסאפ</button>`;
+  $("#sDl").innerHTML=dl;
+  const d=$("#sDirect"); if(d) d.onclick=()=>wa(a.name+" – קישור ישיר להורדה:\n"+a.files[0].url);
+  $("#sSteps").innerHTML=(a.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+  $("#sStepsWrap").hidden=!a.steps;
+  $("#sNote").hidden=!a.note; $("#sNote").textContent=a.note||"";
+  $("#sheetWrap").classList.add("open");
+  $("#sClose").focus();
+}
+function closeSheet(){ $("#sheetWrap").classList.remove("open"); current=null; if(location.hash) history.replaceState(null,"",location.pathname+location.search); }
+function appLink(a){return BASE+"#"+a.id}
+function appText(a){return a.name+" – להורדה והתקנה:\n"+appLink(a)}
+$("#sWa").onclick=()=>current&&wa(appText(current));
+$("#sSms").onclick=()=>current&&sms(appText(current));
+$("#sShare").onclick=()=>current&&share(current.name,current.name+" – להורדה והתקנה",appLink(current));
+$("#sCopy").onclick=()=>current&&copy(appLink(current));
+$("#sClose").onclick=closeSheet; $("#scrim").onclick=closeSheet;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&current)closeSheet()});
+function route(){const id=location.hash.slice(1);const a=APPS.find(x=>x.id===id);if(a)openSheet(a);else if(current)closeSheet()}
+window.addEventListener("hashchange",route);
+
+// install as app
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").hidden=false});
+$("#installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("#installBtn").hidden=true};
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(isIOS&&!standalone) $("#iosHint").style.display="block";
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+render(); route();
+</script>
+</body>
+</html>

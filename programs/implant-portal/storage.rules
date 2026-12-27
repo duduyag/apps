@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Files live at cases/{caseId}/{fileId}/{objectName}.
+// Access follows the case: the admin, or members of the case's clinic.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    function inCaseClinic(caseId) {
+      let me = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      let c = firestore.get(/databases/(default)/documents/cases/$(caseId)).data;
+      return signedIn() && me.get('disabled', false) != true && me.clinicId == c.clinicId;
+    }
+
+    match /cases/{caseId}/{fileId}/{objectName} {
+      allow read: if isAdmin() || inCaseClinic(caseId);
+      allow create: if (isAdmin() || inCaseClinic(caseId))
+        && request.resource.size < 2 * 1024 * 1024 * 1024;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "printer": {
+    "name": "",
+    "ip": "",
+    "snmp_community": "public"
+  },
+  "email": {
+    "imap_host": "imap.gmail.com",
+    "smtp_host": "smtp.gmail.com",
+    "user": "",
+    "password": "",
+    "folder": "INBOX",
+    "poll_seconds": 30
+  },
+  "allowed_senders": [],
+  "admin_email": "",
+  "keep_files": false,
+  "sumatra_path": ""
+}

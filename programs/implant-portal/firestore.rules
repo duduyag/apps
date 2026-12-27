@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// Security model
+// - Admin (Dr. Dudu): a document admins/{uid} exists. Created once by hand (see SETUP.md).
+// - Clinic members: users/{uid} with clinicId + role (clinicManager | clinicUser), created
+//   only through a valid, active invite.
+// - A clinic member can read and write ONLY the cases of their own clinic.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(uid())); }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function activeMember() { return hasProfile() && me().get('disabled', false) != true && me().clinicId != null; }
+    function inClinic(clinicId) { return activeMember() && me().clinicId == clinicId; }
+    function isManagerOf(clinicId) { return inClinic(clinicId) && me().role == 'clinicManager'; }
+    function changedOnly(fields) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields); }
+    function caseDoc(caseId) { return get(/databases/$(database)/documents/cases/$(caseId)).data; }
+    function canAccessCase(caseId) { return isAdmin() || inClinic(caseDoc(caseId).clinicId); }
+
+    // ---------- admins ----------
+    match /admins/{adminId} {
+      allow get: if signedIn() && adminId == uid();
+      allow list, write: if false;
+    }
+
+    // ---------- admin-only settings (saved reply snippets etc.) ----------
+    match /adminSettings/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- clinics ----------
+    match /clinics/{clinicId} {
+      allow read: if isAdmin() || inClinic(clinicId);
+      allow write: if isAdmin();
+    }
+
+    // ---------- invites ----------
+    match /invites/{inviteId} {
+      // Anyone signed in may open a single invite by its (unguessable) id, to join
+      allow get: if signedIn();
+      allow list: if isAdmin() || (activeMember() && me().role == 'clinicManager' && resource.data.clinicId == me().clinicId);
+      allow create: if isAdmin()
+        || (isManagerOf(request.resource.data.clinicId)
+            && request.resource.data.role == 'clinicUser'
+            && request.resource.data.createdBy == uid());
+      allow update: if isAdmin() || (isManagerOf(resource.data.clinicId) && changedOnly(['active']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow get: if signedIn() && (userId == uid() || isAdmin()
+        || (activeMember() && resource.data.clinicId == me().clinicId));
+      allow list: if isAdmin() || (activeMember() && resource.data.clinicId == me().clinicId);
+
+      // Join through an invite
+      allow create: if signedIn() && userId == uid() && (
+        (isAdmin() && request.resource.data.role == 'admin')
+        || validJoin()
+      );
+      // Users may edit their own name/phone; managers may disable staff of their clinic; admin anything
+      allow update: if isAdmin()
+        || (userId == uid() && changedOnly(['displayName', 'phone']))
+        || (isManagerOf(resource.data.clinicId) && userId != uid() && changedOnly(['disabled']));
+      allow delete: if isAdmin();
+
+      function validJoin() {
+        let d = request.resource.data;
+        let inv = get(/databases/$(database)/documents/invites/$(d.inviteId)).data;
+        return d.keys().hasOnly(['role', 'clinicId', 'displayName', 'email', 'phone', 'inviteId', 'createdAt'])
+          && inv.active == true
+          && inv.expiresAt > request.time
+          && inv.clinicId == d.clinicId
+          && inv.role == d.role
+          && d.displayName is string && d.displayName.size() >= 2 && d.displayName.size() <= 80;
+      }
+    }
+
+    // ---------- cases ----------
+    match /cases/{caseId} {
+      allow read: if isAdmin() || inClinic(resource.data.clinicId);
+
+      allow create: if inClinic(request.resource.data.clinicId)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.patientFirstName is string && request.resource.data.patientFirstName.size() > 0
+        && request.resource.data.patientLastName is string && request.resource.data.patientLastName.size() > 0
+        && request.resource.data.jaw in ['upper', 'lower', 'both'];
+
+      // Admin: anything. Clinic: only activity flags, a few fields while the case is new,
+      // and the status moves that belong to the clinic.
+      allow update: if isAdmin() || (inClinic(resource.data.clinicId)
+        && request.resource.data.clinicId == resource.data.clinicId
+        && changedOnly(['status', 'updatedAt', 'adminUnread', 'clinicUnread', 'note', 'imagingLink', 'sites', 'jaw', 'urgent'])
+        && clinicStatusMoveOk());
+
+      allow delete: if isAdmin();
+
+      function clinicStatusMoveOk() {
+        let from = resource.data.status;
+        let to = request.resource.data.status;
+        return from == to
+          || (from == 'waiting_info' && to == 'received')
+          || (from == 'plan_ready' && to in ['approved', 'changes_requested']);
+      }
+
+      // ----- files -----
+      match /files/{fileId} {
+        allow read: if canAccessCase(caseId);
+        allow create: if canAccessCase(caseId)
+          && request.resource.data.uploadedBy == uid()
+          && request.resource.data.kind in ['upload', 'plan']
+          && (request.resource.data.kind == 'upload' || isAdmin());
+        allow update: if isAdmin() || (resource.data.uploadedBy == uid() && changedOnly(['status', 'size', 'path']));
+        allow delete: if isAdmin();
+      }
+
+      // ----- messages -----
+      match /messages/{messageId} {
+        allow read: if canAccessCase(caseId);
+        allow create: if canAccessCase(caseId)
+          && request.resource.data.authorUid == uid()
+          && request.resource.data.authorIsAdmin == isAdmin()
+          && (isAdmin() || request.resource.data.type in ['message', 'info_added', 'approved', 'changes_requested'])
+          && request.resource.data.text is string && request.resource.data.text.size() <= 10000;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // ---------- audit log (append-only) ----------
+    match /audit/{entryId} {
+      allow create: if signedIn() && request.resource.data.uid == uid() && request.resource.data.at == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

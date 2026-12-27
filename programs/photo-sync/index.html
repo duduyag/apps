@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photo Sync">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Photo Sync</title>
+<style>
+  :root { --acc:#0f766e; --bg:#0b1110; --card:#152120; --txt:#e8f0ef; --mut:#8aa19e; --ok:#22c55e; --bad:#ef4444; --wait:#f59e0b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font:16px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt);
+         padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px); }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  h1 { font-size:22px; margin:0; }
+  .pill { font-size:13px; padding:5px 10px; border-radius:99px; background:var(--card); color:var(--mut); display:flex; gap:6px; align-items:center; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--wait); }
+  .pill.on .dot { background:var(--ok); } .pill.off .dot { background:var(--bad); }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  label { font-size:12px; color:var(--mut); display:block; margin-bottom:4px; }
+  input[type=text] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #24403c; background:var(--card); color:var(--txt); font-size:16px; }
+  .shoot { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:22px; border:0; border-radius:18px;
+           background:var(--acc); color:#fff; font-size:20px; font-weight:600; margin-bottom:10px; }
+  .shoot:active { transform:scale(.98); }
+  .lib { display:block; width:100%; padding:13px; border-radius:14px; border:1px solid #24403c; background:transparent; color:var(--txt); font-size:16px; text-align:center; }
+  input[type=file] { display:none; }
+  .stats { display:flex; justify-content:space-between; color:var(--mut); font-size:13px; margin:16px 2px 8px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .tile { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--card); }
+  .tile img { width:100%; height:100%; object-fit:cover; }
+  .badge { position:absolute; right:5px; bottom:5px; font-size:11px; padding:2px 7px; border-radius:99px; background:rgba(0,0,0,.65); }
+  .tile.done .badge { color:var(--ok); } .tile.err .badge { color:var(--bad); } .tile.up .badge { color:var(--wait); }
+  .msg { text-align:center; color:var(--mut); padding:24px; font-size:14px; }
+  .warn { background:#3b1d1d; color:#fecaca; padding:12px; border-radius:12px; font-size:14px; margin-bottom:12px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Photo Sync</h1>
+  <div id="status" class="pill"><span class="dot"></span><span id="statusTxt">Connecting…</span></div>
+</header>
+
+<div id="warn" class="warn"></div>
+
+<div class="fields">
+  <div><label for="prefix">File name prefix</label><input id="prefix" type="text" placeholder="e.g. patient name" autocomplete="off"></div>
+  <div><label for="sub">Subfolder (optional)</label><input id="sub" type="text" placeholder="e.g. 2026-11" autocomplete="off"></div>
+</div>
+
+<button class="shoot" id="shootBtn">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  Take photo
+</button>
+<button class="lib" id="libBtn">Send from photo library</button>
+<input id="cam" type="file" accept="image/*" capture="environment">
+<input id="pick" type="file" accept="image/*,video/*" multiple>
+
+<div class="stats"><span id="count">0 sent this session</span><span id="pending"></span></div>
+<div class="grid" id="grid"></div>
+<div class="msg" id="empty">Photos you take appear here and sync to your computer instantly.</div>
+
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  let key = qs.get('k') || localStorage.getItem('ps_key') || '';
+  if (qs.get('k')) localStorage.setItem('ps_key', key);
+
+  const $ = id => document.getElementById(id);
+  const prefix = $('prefix'), sub = $('sub');
+  prefix.value = localStorage.getItem('ps_prefix') || '';
+  sub.value = localStorage.getItem('ps_sub') || '';
+  prefix.oninput = () => localStorage.setItem('ps_prefix', prefix.value);
+  sub.oninput = () => localStorage.setItem('ps_sub', sub.value);
+
+  if (!key) warn('Missing access key. Open the full link shown on your computer (it ends with ?k=…).');
+
+  function warn(t) { const w = $('warn'); w.textContent = t; w.style.display = t ? 'block' : 'none'; }
+
+  // ---- connection status ----
+  let online = false;
+  async function ping() {
+    try {
+      const r = await fetch('ping?k=' + encodeURIComponent(key), { cache: 'no-store' });
+      const j = await r.json();
+      online = r.ok && j.ok;
+      setStatus(online ? 'on' : 'off', online ? (j.host || 'Connected') : (r.status === 401 ? 'Wrong key' : 'Offline'));
+      if (r.status === 401) warn('This link\'s key is no longer valid. Re-open the link shown on your computer.');
+      else if (online) warn('');
+    } catch { online = false; setStatus('off', 'Computer not reachable'); }
+    if (online) pump();
+  }
+  function setStatus(cls, txt) { $('status').className = 'pill ' + cls; $('statusTxt').textContent = txt; }
+  ping(); setInterval(ping, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+
+  // ---- capture ----
+  $('shootBtn').onclick = () => $('cam').click();
+  $('libBtn').onclick = () => $('pick').click();
+  $('cam').onchange = e => { enqueue([...e.target.files]); e.target.value = ''; };
+  $('pick').onchange = e => { enqueue([...e.target.files]); e.target.value = ''; };
+
+  // ---- upload queue (sequential, auto-retry) ----
+  const queue = []; let busy = false, sent = 0;
+  function enqueue(files) {
+    for (const file of files) {
+      const tile = document.createElement('div'); tile.className = 'tile up';
+      if (file.type.startsWith('image/')) {
+        const img = document.createElement('img'); img.src = URL.createObjectURL(file); tile.appendChild(img);
+      }
+      const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'waiting'; tile.appendChild(b);
+      $('grid').prepend(tile); $('empty').style.display = 'none';
+      queue.push({ file, tile, badge: b, prefix: prefix.value, sub: sub.value, tries: 0 });
+    }
+    updatePending(); pump();
+  }
+  function updatePending() { $('pending').textContent = queue.length ? queue.length + ' waiting' : ''; }
+
+  async function pump() {
+    if (busy || !queue.length) return;
+    busy = true;
+    const job = queue[0];
+    job.badge.textContent = 'sending…';
+    try {
+      const r = await fetch('upload', {
+        method: 'POST', body: job.file,
+        headers: {
+          'Content-Type': job.file.type || 'application/octet-stream',
+          'X-Token': key,
+          'X-Filename': encodeURIComponent(job.file.name || ''),
+          'X-Prefix': encodeURIComponent(job.prefix),
+          'X-Subfolder': encodeURIComponent(job.sub),
+        }
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      queue.shift();
+      job.tile.className = 'tile done'; job.badge.textContent = '✓ saved';
+      sent++; $('count').textContent = sent + ' sent this session';
+      if (navigator.vibrate) navigator.vibrate(30);
+    } catch (err) {
+      job.tries++;
+      job.tile.className = 'tile err'; job.badge.textContent = 'retrying';
+      busy = false; updatePending();
+      setTimeout(pump, Math.min(30000, 1500 * 2 ** Math.min(job.tries, 5)));
+      return;
+    }
+    busy = false; updatePending(); pump();
+  }
+
+  window.addEventListener('beforeunload', e => { if (queue.length) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>
