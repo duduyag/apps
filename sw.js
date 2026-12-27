@@ -1,5 +1,5 @@
 // Network first, so the list is always fresh; falls back to cache offline.
-const C = "apps-v1";
+const C = "apps-v2";
 const CORE = ["./", "index.html", "apps.js", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });

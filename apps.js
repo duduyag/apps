@@ -87,26 +87,15 @@ const APPS = [
   },
   {
     id: "tv-banners-manager", cat: "tv", icon: "🖥️", name: "TV Banners Manager",
-    desc: "תוכנת Windows לניהול הבאנרים בטלוויזיה: מציאת הממיר, התקנה, עריכה ופרסום.",
+    desc: "תוכנת Windows לניהול הבאנרים בטלוויזיה: מוצאת את הממיר, מתקינה עליו את האפליקציה, עורכת ומפרסמת באנרים.",
     version: "1.0.5",
     files: [
       { label: "הורדה (ZIP)", url: REL + "TVBannersManager.zip", size: "57KB" },
-      { label: "קובץ EXE ישיר", url: REL + "TVBannersManager.exe", size: "121KB", alt: true },
     ],
     steps: [
       "מורידים ופורסים את ה-ZIP.",
       "לוחצים פעמיים על TVBannersManager.exe ועונים \"כן\" להתקנה.",
       "התוכנה מתעדכנת לבד בכל פתיחה.",
-    ],
-  },
-  {
-    id: "tv-banners-apk", cat: "tv", icon: "📺", name: "TV Banners לממיר",
-    desc: "האפליקציה שמציגה את הבאנרים מעל התוכן בממיר Xiaomi TV Box (Android TV).",
-    version: "latest",
-    files: [{ label: "הורדת APK", url: REL + "tv-banners.apk", size: "28KB" }],
-    steps: [
-      "הדרך הקלה: מתקינים מתוך TV Banners Manager במחשב (כפתור ההתקנה על הממיר).",
-      "או: מורידים את ה-APK לממיר ומתקינים עם מנהל קבצים (צריך לאשר התקנה ממקורות לא ידועים).",
     ],
   },
   {
