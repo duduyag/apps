@@ -1,5 +1,5 @@
-// רשימת התוכנות. כדי להוסיף תוכנה: מוסיפים אובייקט לרשימה, ומעלים את הקובץ ל-Release בשם ה-tag שכתוב ב-file.
-const REL = "https://github.com/duduyag/apps/releases/download/";
+// רשימת התוכנות. כדי להוסיף תוכנה: מעלים את הקובץ לתיקייה downloads ומוסיפים אובייקט לרשימה.
+const REL = "downloads/";
 
 const CATEGORIES = [
   { id: "windows", title: "תוכנות למחשב Windows" },
@@ -16,8 +16,7 @@ const APPS = [
     desc: "ניקוי קבצים מיותרים, תוכנות הפעלה, רישום, תיקונים ודרייברים. ל-Windows 10/11.",
     version: "1.1",
     files: [
-      { label: "הורדת התקנה (EXE)", url: REL + "pc-cleaner/PcCleaner-Setup.exe", size: "64MB" },
-      { label: "אותה התקנה בתוך ZIP", url: REL + "pc-cleaner/PcCleaner-Setup.zip", size: "63MB", alt: true },
+      { label: "הורדת התקנה (EXE)", url: REL + "PcCleaner-Setup.exe", size: "64MB" },
     ],
     steps: [
       "מורידים את PcCleaner-Setup.exe ופותחים אותו.",
@@ -29,7 +28,7 @@ const APPS = [
     id: "clinicvault", cat: "windows", icon: "🛡️", name: "ClinicVault",
     desc: "גיבוי מוצפן של נתוני המרפאה ל-Google Drive, עם תזמון, גרסאות והגנה מכופר.",
     version: "0.1.0",
-    files: [{ label: "הורדה (ZIP)", url: REL + "clinicvault/ClinicVault-0.1.0-windows.zip", size: "3.5MB" }],
+    files: [{ label: "הורדה (ZIP)", url: REL + "ClinicVault-0.1.0-windows.zip", size: "3.5MB" }],
     steps: [
       "מורידים ופורסים את ה-ZIP (קליק ימני, Extract All).",
       "לוחצים פעמיים על Install ClinicVault.cmd ומאשרים הרשאות מנהל.",
@@ -41,7 +40,7 @@ const APPS = [
     id: "dicom-bone-report", cat: "windows", icon: "🦴", name: "DICOM Bone Report",
     desc: "פתיחת סריקות CBCT, יישור לסת, מדידת גובה עצם במ\"מ והפקת דוח PDF לתכנון שתלים. עובד בלי אינטרנט.",
     version: "1.1.1",
-    files: [{ label: "הורדה (ZIP)", url: REL + "dicom-bone-report/DICOMBoneReport-v1.1.1.zip", size: "190KB" }],
+    files: [{ label: "הורדה (ZIP)", url: REL + "DICOMBoneReport-v1.1.1.zip", size: "190KB" }],
     steps: [
       "מורידים ופורסים את ה-ZIP.",
       "לוחצים פעמיים על Install.cmd. נוצר אייקון בשולחן העבודה.",
@@ -53,7 +52,7 @@ const APPS = [
     id: "scheduled-restart", cat: "windows", icon: "⏰", name: "Scheduled Restart",
     desc: "הפעלה מחדש או כיבוי אוטומטי של המחשב בימים ובשעה שבוחרים. חלון פשוט, בלי התקנה.",
     version: "1.0",
-    files: [{ label: "הורדה (ZIP)", url: REL + "scheduled-restart/ScheduledRestart.zip", size: "16KB" }],
+    files: [{ label: "הורדה (ZIP)", url: REL + "ScheduledRestart.zip", size: "16KB" }],
     steps: [
       "מורידים ופורסים את ה-ZIP.",
       "לוחצים פעמיים על ScheduledRestart.bat ומאשרים הרשאות מנהל.",
@@ -64,7 +63,7 @@ const APPS = [
     id: "photo-sync", cat: "windows", icon: "📲", name: "Photo Sync",
     desc: "שולחים תמונות מהאייפון ישר לתיקייה במחשב או ב-NAS, ברשת המקומית.",
     version: "29/11",
-    files: [{ label: "הורדה (ZIP)", url: REL + "photo-sync/photo-sync.zip", size: "9KB" }],
+    files: [{ label: "הורדה (ZIP)", url: REL + "photo-sync.zip", size: "9KB" }],
     steps: [
       "צריך Python במחשב. אם אין: פותחים CMD ומריצים  winget install -e --id Python.Python.3.12",
       "פורסים את ה-ZIP ולוחצים פעמיים על start-windows.bat.",
@@ -77,7 +76,7 @@ const APPS = [
     id: "clinicprint", cat: "windows", icon: "🖨️", name: "ClinicPrint",
     desc: "מדפיס קבצים שמגיעים במייל (PDF, תמונות, Word) ושולח אישור חזרה.",
     version: "22/12",
-    files: [{ label: "הורדה (ZIP)", url: REL + "clinicprint/ClinicPrint.zip", size: "14KB" }],
+    files: [{ label: "הורדה (ZIP)", url: REL + "ClinicPrint.zip", size: "14KB" }],
     steps: [
       "מתקינים Python ו-SumatraPDF.",
       "פורסים את ה-ZIP, מעתיקים את config.example.json ל-config.json וממלאים מדפסת, מייל ושולחים מורשים.",
@@ -91,8 +90,8 @@ const APPS = [
     desc: "תוכנת Windows לניהול הבאנרים בטלוויזיה: מציאת הממיר, התקנה, עריכה ופרסום.",
     version: "1.0.5",
     files: [
-      { label: "הורדה (ZIP)", url: REL + "tv-banners/TVBannersManager.zip", size: "57KB" },
-      { label: "קובץ EXE ישיר", url: REL + "tv-banners/TVBannersManager.exe", size: "121KB", alt: true },
+      { label: "הורדה (ZIP)", url: REL + "TVBannersManager.zip", size: "57KB" },
+      { label: "קובץ EXE ישיר", url: REL + "TVBannersManager.exe", size: "121KB", alt: true },
     ],
     steps: [
       "מורידים ופורסים את ה-ZIP.",
@@ -104,7 +103,7 @@ const APPS = [
     id: "tv-banners-apk", cat: "tv", icon: "📺", name: "TV Banners לממיר",
     desc: "האפליקציה שמציגה את הבאנרים מעל התוכן בממיר Xiaomi TV Box (Android TV).",
     version: "latest",
-    files: [{ label: "הורדת APK", url: REL + "tv-banners/tv-banners.apk", size: "28KB" }],
+    files: [{ label: "הורדת APK", url: REL + "tv-banners.apk", size: "28KB" }],
     steps: [
       "הדרך הקלה: מתקינים מתוך TV Banners Manager במחשב (כפתור ההתקנה על הממיר).",
       "או: מורידים את ה-APK לממיר ומתקינים עם מנהל קבצים (צריך לאשר התקנה ממקורות לא ידועים).",
@@ -145,7 +144,7 @@ const APPS = [
   {
     id: "implant-portal", cat: "dev", icon: "🗂️", name: "פורטל תכנון שתלים",
     desc: "קוד המקור של הפורטל למרפאות שולחות תיקים. עוד לא באוויר, צריך פרויקט Firebase.",
-    files: [{ label: "קוד מקור (ZIP)", url: REL + "implant-portal/implant-portal.zip", size: "240KB" }],
+    files: [{ label: "קוד מקור (ZIP)", url: REL + "implant-portal.zip", size: "240KB" }],
     steps: ["ההוראות המלאות בקובץ SETUP.md שבתוך ה-ZIP."],
   },
 ];

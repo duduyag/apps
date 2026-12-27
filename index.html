@@ -161,7 +161,7 @@ function openSheet(a){
   if(a.open) dl+=`<a class="btn btn-primary" href="${a.open}" target="_blank" rel="noopener">🌐 פתיחה</a>`;
   if(a.files) dl+=`<button class="btn btn-ghost" id="sDirect">🔗 שלח קישור ישיר לקובץ בוואטסאפ</button>`;
   $("#sDl").innerHTML=dl;
-  const d=$("#sDirect"); if(d) d.onclick=()=>wa(a.name+" – קישור ישיר להורדה:\n"+a.files[0].url);
+  const d=$("#sDirect"); if(d) d.onclick=()=>wa(a.name+" – קישור ישיר להורדה:\n"+new URL(a.files[0].url,BASE).href);
   $("#sSteps").innerHTML=(a.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("");
   $("#sStepsWrap").hidden=!a.steps;
   $("#sNote").hidden=!a.note; $("#sNote").textContent=a.note||"";
