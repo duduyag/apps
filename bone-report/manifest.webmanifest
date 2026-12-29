@@ -1,0 +1,2 @@
+{ "name": "DICOM Bone Report", "short_name": "Bone Report", "description": "Implant planning on CT reports. Files stay on this device.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#101317", "theme_color": "#0b0e12",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

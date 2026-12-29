@@ -16,6 +16,10 @@ https://duduyag.github.io/apps/downloads/<file>
 1. מעלים את קובץ ההתקנה לתיקייה `downloads/` (עד 100MB לקובץ).
 2. מוסיפים רשומה לקובץ `apps.js`.
 
+## עדכון DICOM Bone Report
+גרסת הטלפון והדפדפן יושבת בתיקייה `bone-report/`. מעדכנים את שתי הגרסאות יחד מתוך המאגר dicom-bone-report:
+`python3 build.py && python3 tools/publish_to_apps.py <תיקיית המאגר הזה>`
+
 ## קוד המקור
 | תוכנה | קוד מקור |
 |---|---|
