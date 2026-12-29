@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>התוכנות של דודו</title>
 <meta name="description" content="כל התוכנות והאפליקציות של דודו: הורדה, התקנה ושליחה בוואטסאפ">
-<meta name="theme-color" content="#0f3d3e">
+<meta name="theme-color" content="#12294a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,106 +16,179 @@
 <meta property="og:description" content="הורדה והתקנה בלחיצה, בלי התחברות">
 <meta property="og:image" content="https://duduyag.github.io/apps/icon-512.png">
 <style>
-:root{
-  --bg:#f4f1ea; --card:#fff; --ink:#1b2422; --muted:#5f6b68; --line:#e2ddd2;
-  --brand:#0f3d3e; --brand2:#1f6f6b; --accent:#e8a33d; --wa:#1f9d55; --radius:16px;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#121716;--card:#1b2321;--ink:#eef2f0;--muted:#9aa7a3;--line:#2b3532;--brand:#9fd6cf;--brand2:#6cc0b6}
-}
+@font-face{font-family:Karantina;font-weight:700;font-display:swap;src:url(fonts/karantina-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Karantina;font-weight:700;font-display:swap;src:url(fonts/karantina-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2026}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2026}
+:root{--film:#12294a;--film2:#1d3f6c;--box:#e6eff4;--sheet:#fff;--ink:#10213a;--soft:#4d6078;--line:#c3d2dc;--tit:#c4d4e0;--yel:#ffd21f;--warn:#ff7a66;--wa:#177d43}
+@media (prefers-color-scheme:dark){:root{--box:#0b1b33;--sheet:#15305a;--ink:#edf4f9;--soft:#a5b8ca;--line:#27466f}}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Segoe UI","Heebo",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
-header{background:#0f3d3e;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;position:relative}
-header h1{margin:0;font-size:1.6rem;letter-spacing:-.01em}
-header p{margin:.25rem 0 0;color:#cfe4df;font-size:.95rem}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn{appearance:none;border:0;border-radius:999px;padding:.62rem 1rem;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:inherit;min-height:44px}
-.btn:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html{-webkit-text-size-adjust:100%;background:var(--film)}
+body{margin:0;font:400 1.02rem/1.5 Assistant,Arial,sans-serif;color:var(--ink);background:var(--box)}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* drawings */
+.film{display:block;width:100%;height:100%}
+.film .a{fill:none;stroke:#c4d4e0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.film .t{fill:#1d3f6c}.film .t2{fill:#2a5288}.film .i{fill:#7f97ab}.film .y{stroke:#ffd21f;stroke-width:4}
+/* opening */
+.hero{background:var(--film);color:#fff;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 22px max(20px,env(safe-area-inset-left))}
+.hero h1{font:700 clamp(4.2rem,21vw,7.4rem)/.8 Karantina,Arial,sans-serif;text-wrap:balance}
+.hero .lead{margin-top:14px;color:var(--tit);font-size:1.12rem;line-height:1.4;max-width:34ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{appearance:none;border:0;border-radius:10px;min-height:46px;padding:.5rem .95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;color:inherit}
 .btn-wa{background:var(--wa);color:#fff}
-.btn-light{background:rgba(255,255,255,.14);color:#fff}
-.btn-primary{background:var(--brand2);color:#fff}
-.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
-main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
-.search{width:100%;padding:.8rem 1rem;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1rem;margin:4px 0 6px}
-section h2{font-size:1.05rem;color:var(--muted);margin:22px 4px 10px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:right;font:inherit;color:inherit;width:100%}
-.card:hover{border-color:var(--brand2)}
-.ic{font-size:1.7rem;width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
-.card h3{margin:0;font-size:1.02rem}
-.card p{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
-.tag{display:inline-block;font-size:.75rem;background:var(--bg);color:var(--muted);border-radius:6px;padding:1px 7px;margin-top:6px}
-.empty{color:var(--muted);text-align:center;padding:30px}
-/* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10}
-.sheet{position:fixed;inset:auto 0 0 0;max-height:92vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));z-index:11;transform:translateY(105%);transition:transform .22s ease;max-width:720px;margin:0 auto}
-.open .scrim{display:block}.open .sheet{transform:none}
-@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
-.sheet-head{display:flex;gap:12px;align-items:center}
-.sheet h2{margin:0;font-size:1.3rem}
-.close{margin-inline-start:auto;background:var(--bg);border:0;border-radius:50%;width:40px;height:40px;font-size:1.3rem;cursor:pointer;color:var(--ink)}
-.dl{display:flex;flex-direction:column;gap:8px;margin:16px 0}
-.dl .btn{justify-content:center;border-radius:12px;font-size:1.05rem;padding:.85rem}
-.dl small{font-weight:400;opacity:.85}
-.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.share-row .btn{justify-content:center;border-radius:12px}
-ol.steps{padding-inline-start:1.3rem;margin:8px 0}
-ol.steps li{margin:.35rem 0}
-.note{background:#fff6e5;color:#6b4a10;border-radius:10px;padding:.6rem .8rem;font-size:.9rem;margin-top:10px}
-@media (prefers-color-scheme:dark){.note{background:#3a2e17;color:#f3d9a6}}
-.label{font-weight:700;margin:16px 0 6px;font-size:.95rem}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1b2422;color:#fff;padding:.6rem 1rem;border-radius:999px;display:none;z-index:20}
-.install-hint{display:none;margin-top:10px;font-size:.88rem;color:#cfe4df}
-footer{color:var(--muted);text-align:center;font-size:.8rem;padding:20px}
+.btn-line{background:none;box-shadow:inset 0 0 0 1.5px #5a7ba3;color:#fff}
+.btn-go{background:var(--yel);color:#10213a;font-size:1.15rem;min-height:56px}
+.btn-go small{font-weight:600;opacity:.75}
+.btn-go.second{background:#fff}
+#iosHint{display:none;margin-top:12px;color:var(--tit);font-size:.98rem}
+/* moving demo */
+#demo{position:relative;margin-top:6px}
+#demo svg{display:block;width:100%;height:auto;max-height:62svh;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#demo .grab{cursor:grab;touch-action:none}#demo .grab:active{cursor:grabbing}
+#demo output{display:block;font-weight:700;font-size:1.1rem;color:var(--yel);min-height:1.6em;text-align:center}
+#demo.near output{color:var(--warn)}#demo.near .gap{stroke:var(--warn)}#demo.near .num{fill:var(--warn)}
+#demo .num{font:700 58px Karantina,Arial;fill:var(--yel);direction:ltr}#demo .num tspan{font-size:32px}
+@media (max-width:559px){.hero{display:grid}.hero>div:first-child{display:contents}.hero .lead{margin-top:12px}#heroDemo{order:1}.acts{order:2;margin-top:10px}#iosHint{order:3}#demo svg{max-height:46svh}}
+/* list */
+.find{position:sticky;top:0;z-index:3;background:var(--box);padding:calc(12px + env(safe-area-inset-top)*0) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.find label{display:flex;align-items:center;gap:10px;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:0 12px;color:var(--soft)}
+.find label:focus-within{border-color:var(--film2);outline:3px solid var(--yel)}
+.find input{flex:1;min-width:0;border:0;background:none;outline:0;height:46px;color:var(--ink);font-size:1.05rem}
+#list{padding:0 max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+#list h2{font:700 2.3rem/1 Karantina,Arial,sans-serif;margin:26px 0 10px}
+.rows{display:grid;gap:2px}
+.row{appearance:none;border:0;background:none;text-align:start;cursor:pointer;display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;padding:8px;margin:0 -8px;border-radius:12px;width:calc(100% + 16px)}
+.row .pic{aspect-ratio:8/5;border-radius:6px;overflow:hidden;background:var(--film)}
+.row .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.row h3{font-size:1.12rem;font-weight:800;line-height:1.2}
+.row p{color:var(--soft);font-size:.96rem;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row[aria-current=true]{background:var(--film);color:#fff}.row[aria-current=true] p{color:var(--tit)}
+@media (hover:hover){.row:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
+.empty{padding:36px 0;color:var(--soft);font-size:1.1rem}
+footer{color:var(--soft);font-size:.92rem;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+/* selected program: a sheet on a narrow screen, the facing page on an open one */
+.scrim{position:fixed;inset:0;background:rgba(6,16,32,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.detail:focus{outline:none}
+.detail{position:fixed;inset:auto 0 0;max-height:92svh;overflow:auto;overscroll-behavior:contain;background:var(--film);color:#fff;border-radius:18px 18px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom));z-index:11;transform:translateY(103%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s;max-width:680px;margin:0 auto}
+.open .scrim{opacity:1;pointer-events:auto}.open .detail{transform:none;visibility:visible;transition-delay:0s}
+.detail .art{background:var(--film)}.detail .art>.film,.detail .art>img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top}
+.detail .in{padding:18px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.detail h2{font:700 clamp(3rem,13vw,4.2rem)/.86 Karantina,Arial,sans-serif;overflow-wrap:anywhere}
+.ver{color:var(--tit);font-weight:600;margin-top:8px}
+.desc{font-size:1.14rem;line-height:1.45;margin-top:10px;max-width:56ch}
+.dl{display:grid;gap:8px;margin:18px 0}
+.send{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.detail h3{font-size:1.1rem;font-weight:800;margin:22px 0 8px}
+ol{margin:0;padding-inline-start:1.4rem;max-width:60ch}ol li{margin:.4rem 0;padding-inline-start:.2rem}ol li::marker{color:var(--yel);font-weight:800}
+.note{border-inline-start:4px solid var(--yel);padding:2px 12px;margin-top:18px;color:var(--tit);max-width:60ch}
+.x{position:sticky;top:10px;float:left;margin:10px 0 -56px 10px;z-index:2;width:46px;height:46px;padding:0;border-radius:50%;background:#0b1b33;color:#fff}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--yel);color:#10213a;font-weight:700;padding:.6rem 1.1rem;border-radius:10px;display:none;z-index:20}
+/* wide rather than tall but not a book (closed Duo on its side) */
+@media (min-width:560px) and (max-width:819px){
+  .rows{grid-template-columns:1fr 1fr;gap:20px 18px}
+  .row{display:block;padding:0;margin:0;width:100%}.row h3{margin-top:10px;font-size:1.2rem}
+  .row[aria-current=true]{background:none;color:inherit}
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:0 20px;align-items:center}
+  .hero h1{font-size:clamp(5rem,15.5vw,6.6rem)}
+  .detail .send{grid-template-columns:repeat(4,1fr)}
+}
+/* open Duo upright: the opening fills the half above the fold */
+@media (min-width:640px) and (max-width:819px) and (min-height:760px){.hero{min-height:50svh}}
+/* open like a book: the list on one side of the fold, the program on the other */
+@media (min-width:820px){
+  html,body{height:100%;overflow:hidden}
+  .book{display:grid;grid-template-columns:1fr 1fr;height:100vh;height:100dvh}
+  .side{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .hero{background:none;color:var(--ink);padding-bottom:6px;padding-inline:max(24px,env(safe-area-inset-right)) 24px}
+  .hero h1{font-size:clamp(4.6rem,9.4vw,8.4rem)}.hero .lead,#iosHint{color:var(--soft)}
+  .hero .btn-line{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .find,#list,footer{padding-inline:max(24px,env(safe-area-inset-right)) 24px}
+  .scrim,.x{display:none}
+  .detail{position:static;transform:none;visibility:visible;transition:none;max-width:none;width:100%;max-height:none;margin:0;border-radius:0;padding-top:env(safe-area-inset-top)}
+  .detail .in{padding-inline:28px max(24px,env(safe-area-inset-left))}
+  .detail h2{font-size:clamp(3.4rem,6.4vw,5.6rem)}
+  .detail .art>.film,.detail .art>img{max-height:48dvh}
+  #demo svg{max-height:min(60dvh,560px)}
+}
+@media (min-width:820px) and (max-height:700px){.hero{padding-top:calc(14px + env(safe-area-inset-top))}.hero h1{font-size:5rem}.hero .lead{margin-top:8px;font-size:1.05rem}.acts{margin-top:12px}#demo svg{max-height:46dvh}.detail .art>.film,.detail .art>img{max-height:42dvh}}
+@media (min-width:1300px){.book{grid-template-columns:minmax(520px,5fr) 7fr}.detail .in{max-width:820px}}
+@media (horizontal-viewport-segments:2){.book{grid-template-columns:env(viewport-segment-width 1 0) env(viewport-segment-width 0 0);column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0))}}
+@media (prefers-reduced-motion:reduce){.detail,.scrim{transition:none}}
 </style>
 </head>
 <body>
-<header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 20l1.3-4A8 8 0 1112 20a8 8 0 01-3.6-.9z"/></symbol><symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M6 12v8h12v-8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol><symbol id="i-q" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol></svg>
+<div class="book" id="book">
+<div class="side">
+<header class="hero" id="hero">
+  <div>
   <h1>התוכנות של דודו</h1>
-  <p>מורידים ומתקינים בלחיצה, בלי התחברות. אפשר לשלוח כל תוכנה בוואטסאפ.</p>
-  <div class="top-actions">
-    <button class="btn btn-wa" id="shareHubWa">🟢 שלח את העמוד בוואטסאפ</button>
-    <button class="btn btn-light" id="shareHubSms">💬 בהודעה</button>
-    <button class="btn btn-light" id="shareHub">⤴︎ שיתוף</button>
-    <button class="btn btn-light" id="installBtn" hidden>📲 התקן כאפליקציה</button>
+  <p class="lead" id="lead"></p>
+  <div class="acts">
+    <button class="btn btn-wa" id="shareHubWa"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>שליחת העמוד בוואטסאפ</button>
+    <button class="btn btn-line" id="shareHub"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>שיתוף</button>
+    <button class="btn btn-line" id="installBtn" hidden><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>התקנה</button>
   </div>
-  <div class="install-hint" id="iosHint">כדי להתקין באייפון: שיתוף ⬆️ ← "הוסף למסך הבית".</div>
+  <p id="iosHint">להתקנה באייפון: שיתוף ואז "הוסף למסך הבית".</p>
+  </div>
+  <div id="heroDemo"><div id="demo">
+  <svg viewBox="0 0 400 400" role="group" aria-label="הדגמה: שתל בחתך של לסת תחתונה">
+    <defs>
+      <filter id="bone" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".16 .13" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .77  0 0 0 0 .83  0 0 0 0 .88  1.9 0 0 0 -.72"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="ti"><stop offset="0" stop-color="#71889c"/><stop offset=".35" stop-color="#eef4f8"/><stop offset="1" stop-color="#6b8297"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#2f5d95"/><stop offset="1" stop-color="#12294a"/></radialGradient>
+      <path id="jaw" d="M158 78C172 60 226 58 244 74c20 18 20 52 30 88 12 42 24 84 14 126-8 38-40 66-78 68-42 2-76-22-88-62-12-42 6-76 14-114 8-40 6-84 22-102z"/>
+    </defs>
+    <ellipse cx="200" cy="200" rx="200" ry="200" fill="url(#glow)"/>
+    <use href="#jaw" fill="#24487a"/><use href="#jaw" filter="url(#bone)" fill="#fff"/>
+    <use href="#jaw" fill="none" stroke="#e9f1f6" stroke-width="13" stroke-linejoin="round"/>
+    <circle cx="206" cy="296" r="17" fill="#12294a" stroke="#e9f1f6" stroke-width="4"/><circle cx="206" cy="296" r="6" fill="#ff5a4a"/>
+    <path class="gap" fill="none" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/>
+    <text class="num" x="306" y="0"></text>
+    <g class="grab" id="imp" tabindex="0" role="slider" aria-label="עומק השתל" aria-valuemin="0" aria-valuemax="20">
+      <rect x="-40" y="-20" width="80" height="165" fill="transparent"/>
+      <path d="M-25 0h50l-7 104-12 16h-12l-12-16z" fill="url(#ti)" stroke="#10213a" stroke-width="2"/><g stroke="#10213a" stroke-width="3" opacity=".55" fill="none"><path d="M-23.0 14h46.0"/><path d="M-22.1 27h44.2"/><path d="M-21.2 40h42.4"/><path d="M-20.3 53h40.6"/><path d="M-19.4 66h38.8"/><path d="M-18.5 79h37.0"/><path d="M-17.6 92h35.2"/><path d="M-16.7 105h33.4"/></g><path d="M-19 0v-12h38V0" fill="#dfe9f0" stroke="#10213a" stroke-width="2"/>
+      <g id="tilt" class="grab"><circle cy="124" r="26" fill="transparent"/><circle cy="124" r="9" fill="#ffd21f" stroke="#10213a" stroke-width="2"/></g>
+    </g>
+  </svg>
+  <output></output>
+</div></div>
 </header>
-<main>
-  <input class="search" id="q" type="search" placeholder="חיפוש תוכנה…" aria-label="חיפוש תוכנה">
-  <div id="list"></div>
-</main>
-<footer>duduyag.github.io/apps · הקבצים מאוחסנים ב-GitHub של דודו</footer>
-
-<div id="sheetWrap">
-  <div class="scrim" id="scrim"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" id="sheet">
-    <div class="sheet-head">
-      <div class="ic" id="sIcon"></div>
-      <div><h2 id="sTitle"></h2><div class="tag" id="sVer"></div></div>
-      <button class="close" id="sClose" aria-label="סגירה">✕</button>
-    </div>
-    <p id="sDesc"></p>
+<div class="find"><label><svg class="ic" aria-hidden="true"><use href="#i-q"/></svg><input id="q" type="search" placeholder="חיפוש תוכנה" aria-label="חיפוש תוכנה"></label></div>
+<main id="list"></main>
+<footer>הקבצים מאוחסנים ב-GitHub של דודו וההורדה פתוחה לכולם.</footer>
+</div>
+<div class="scrim" id="scrim"></div>
+<section class="detail side" id="detail" aria-labelledby="sTitle" tabindex="-1">
+  <button class="btn x" id="sClose" aria-label="סגירה"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="art" id="sArt"></div>
+  <div class="in">
+    <h2 id="sTitle"></h2><p class="ver" id="sVer"></p><p class="desc" id="sDesc"></p>
     <div class="dl" id="sDl"></div>
-    <div class="label">שליחה למחשב או לטלפון אחר</div>
-    <div class="share-row">
-      <button class="btn btn-wa" id="sWa">🟢 וואטסאפ</button>
-      <button class="btn btn-ghost" id="sSms">💬 הודעה</button>
-      <button class="btn btn-ghost" id="sShare">⤴︎ שיתוף</button>
-      <button class="btn btn-ghost" id="sCopy">📋 העתק קישור</button>
+    <div id="sStepsWrap"><h3>איך מתקינים</h3><ol id="sSteps"></ol></div>
+    <h3>שליחה למחשב או לטלפון אחר</h3>
+    <div class="send">
+      <button class="btn btn-wa" id="sWa"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>וואטסאפ</button>
+      <button class="btn btn-line" id="sSms"><svg class="ic" aria-hidden="true"><use href="#i-sms"/></svg>הודעה</button>
+      <button class="btn btn-line" id="sShare"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>שיתוף</button>
+      <button class="btn btn-line" id="sCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>העתקת קישור</button>
     </div>
-    <div id="sStepsWrap"><div class="label">איך מתקינים</div><ol class="steps" id="sSteps"></ol></div>
-    <div id="sNote" class="note" hidden></div>
+    <p class="note" id="sNote" hidden></p>
   </div>
+</section>
 </div>
 <div class="toast" id="toast" role="status"></div>
-
 <script src="apps.js"></script>
+<script src="art.js"></script>
 <script>
 const BASE = location.origin + location.pathname.replace(/index\.html$/, "");
-const $ = s => document.querySelector(s);
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const $ = s => document.querySelector(s), I = k => `<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), book = matchMedia("(min-width:820px)");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",1800)}
 function wa(text){location.href="https://wa.me/?text="+encodeURIComponent(text)}
@@ -124,68 +197,84 @@ async function share(title,text,url){
   if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==="AbortError")return}}
   copy(url);
 }
-async function copy(t){try{await navigator.clipboard.writeText(t);toast("הקישור הועתק")}catch(e){prompt("העתק את הקישור:",t)}}
-const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("הקישור הועתק")}catch(e){prompt("העתקת הקישור:",t)}}
 
-const hubText = "כל התוכנות של דודו להורדה והתקנה:\n" + BASE;
-$("#shareHubWa").onclick=()=>wa(hubText);
-$("#shareHubSms").onclick=()=>sms(hubText);
+$("#lead").textContent=`${APPS.length} תוכנות, אפליקציות ואתרים. מורידים ומתקינים בלחיצה, בלי התחברות.`;
+$("#shareHubWa").onclick=()=>wa("כל התוכנות של דודו להורדה והתקנה:\n"+BASE);
 $("#shareHub").onclick=()=>share("התוכנות של דודו","כל התוכנות להורדה והתקנה",BASE);
 
+let current=null;
 function render(){
-  const q=$("#q").value.trim().toLowerCase();
-  let html="";
+  const q=$("#q").value.trim().toLowerCase(); let html="";
   for(const c of CATEGORIES){
     const items=APPS.filter(a=>a.cat===c.id && (!q || (a.name+" "+a.desc).toLowerCase().includes(q)));
-    if(!items.length) continue;
-    html+=`<section><h2>${c.title}</h2><div class="grid">`+items.map(a=>`
-      <button class="card" data-id="${a.id}">
-        <span class="ic" aria-hidden="true">${a.icon}</span>
-        <span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>
-        <span class="tag">${a.files? "⬇︎ הורדה" + (a.version? " · "+esc(a.version):"") : "🌐 פתיחה / הוספה למסך הבית"}</span></span>
-      </button>`).join("")+`</div></section>`;
+    if(items.length) html+=`<section><h2>${c.title}</h2><div class="rows">`+items.map(a=>`<button class="row" data-id="${a.id}"><div class="pic">${artOf(a)}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></button>`).join("")+`</div></section>`;
   }
-  $("#list").innerHTML=html||`<div class="empty">לא נמצאה תוכנה</div>`;
+  $("#list").innerHTML=html||`<p class="empty">אין תוכנה בשם הזה. אפשר לחפש לפי מילה מהתיאור, למשל "גיבוי" או "שתלים".</p>`; mark();
 }
+function mark(){document.querySelectorAll(".row").forEach(r=>r.setAttribute("aria-current",String(!!current&&r.dataset.id===current.id)))}
 $("#q").addEventListener("input",render);
-$("#list").addEventListener("click",e=>{const c=e.target.closest(".card");if(c) location.hash=c.dataset.id});
+$("#list").addEventListener("click",e=>{const c=e.target.closest(".row");if(!c)return;if(location.hash.slice(1)===c.dataset.id)route();else location.hash=c.dataset.id});
 
-let current=null;
-function openSheet(a){
-  current=a;
-  $("#sIcon").textContent=a.icon; $("#sTitle").textContent=a.name;
-  $("#sVer").textContent=a.version?"גרסה "+a.version:(a.open?"אתר":"");
-  $("#sDesc").textContent=a.desc;
-  let dl="";
-  if(a.files) dl=a.files.map(f=>`<a class="btn ${f.alt?"btn-ghost":"btn-primary"}" href="${f.url}" download>⬇︎ ${esc(f.label)} <small>${f.size||""}</small></a>`).join("");
-  if(a.open) dl+=`<a class="btn btn-primary" href="${a.open}" target="_blank" rel="noopener">🌐 פתיחה</a>`;
-  if(a.files) dl+=`<button class="btn btn-ghost" id="sDirect">🔗 שלח קישור ישיר לקובץ בוואטסאפ</button>`;
-  $("#sDl").innerHTML=dl;
-  const d=$("#sDirect"); if(d) d.onclick=()=>wa(a.name+" – קישור ישיר להורדה:\n"+new URL(a.files[0].url,BASE).href);
-  $("#sSteps").innerHTML=(a.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("");
-  $("#sStepsWrap").hidden=!a.steps;
+const demo=$("#demo"), hasDemo=a=>a&&(a.id==="dicom-bone-report"||a.id==="bone-report-phone");
+function show(a){
+  const was=current; current=a;
+  // the moving demo belongs to the opening on a narrow screen, and to the program itself on an open one
+  const inPage=book.matches&&hasDemo(a);
+  if(demo.parentNode!==(inPage?$("#sArt"):$("#heroDemo"))||!inPage){ $("#sArt").replaceChildren(); (inPage?$("#sArt"):$("#heroDemo")).append(demo); }
+  $("#heroDemo").hidden=book.matches;
+  if(!inPage) $("#sArt").innerHTML=artOf(a).replace('loading="lazy"',"");
+  $("#sTitle").textContent=a.name; $("#sVer").textContent=a.version?"גרסה "+a.version:""; $("#sVer").hidden=!a.version; $("#sDesc").textContent=a.desc;
+  let dl=(a.files||[]).map(f=>`<a class="btn btn-go" href="${f.url}" download>${I("dl")}${esc(f.label)} <small>${f.size||""}</small></a>`).join("");
+  if(a.open) dl+=`<a class="btn btn-go${a.files?" second":""}" href="${a.open}" target="_blank" rel="noopener">${I("open")}פתיחה</a>`;
+  if(a.files) dl+=`<button class="btn btn-line" id="sDirect">${I("chat")}שליחת קישור ישיר לקובץ</button>`;
+  $("#sDl").innerHTML=dl; const d=$("#sDirect"); if(d) d.onclick=()=>wa(a.name+", קישור ישיר להורדה:\n"+new URL(a.files[0].url,BASE).href);
+  $("#sSteps").innerHTML=(a.steps||[]).map(s=>`<li>${esc(s)}</li>`).join(""); $("#sStepsWrap").hidden=!a.steps;
   $("#sNote").hidden=!a.note; $("#sNote").textContent=a.note||"";
-  $("#sheetWrap").classList.add("open");
-  $("#sClose").focus();
+  if(was!==a) $("#detail").scrollTop=0; mark();
 }
-function closeSheet(){ $("#sheetWrap").classList.remove("open"); current=null; if(location.hash) history.replaceState(null,"",location.pathname+location.search); }
-function appLink(a){return BASE+"#"+a.id}
-function appText(a){return a.name+" – להורדה והתקנה:\n"+appLink(a)}
-$("#sWa").onclick=()=>current&&wa(appText(current));
-$("#sSms").onclick=()=>current&&sms(appText(current));
-$("#sShare").onclick=()=>current&&share(current.name,current.name+" – להורדה והתקנה",appLink(current));
-$("#sCopy").onclick=()=>current&&copy(appLink(current));
+function route(){
+  const a=APPS.find(x=>x.id===location.hash.slice(1)), sheet=!!a&&!book.matches;
+  if(a) show(a); else if(book.matches) show(APPS.find(x=>x.id==="dicom-bone-report")||APPS[0]); else { $("#heroDemo").hidden=false; if(demo.parentNode!==$("#heroDemo")) $("#heroDemo").append(demo); current=null; mark(); }
+  document.body.classList.toggle("open",sheet); document.documentElement.style.overflow=sheet?"hidden":"";
+  const d=$("#detail"); if(sheet){d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.focus({preventScroll:true})}else{d.removeAttribute("role");d.removeAttribute("aria-modal")}
+}
+function closeSheet(){const id=current&&current.id;if(location.hash)history.replaceState(null,"",location.pathname+location.search);route();const r=id&&document.querySelector(`.row[data-id="${id}"]`);if(r)r.focus({preventScroll:true})}
+const appLink=a=>BASE+"#"+a.id, appText=a=>a.name+", להורדה והתקנה:\n"+appLink(a);
+$("#sWa").onclick=()=>wa(appText(current)); $("#sSms").onclick=()=>sms(appText(current));
+$("#sShare").onclick=()=>share(current.name,current.name+", להורדה והתקנה",appLink(current)); $("#sCopy").onclick=()=>copy(appLink(current));
 $("#sClose").onclick=closeSheet; $("#scrim").onclick=closeSheet;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&current)closeSheet()});
-function route(){const id=location.hash.slice(1);const a=APPS.find(x=>x.id===id);if(a)openSheet(a);else if(current)closeSheet()}
-window.addEventListener("hashchange",route);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))closeSheet()});
+window.addEventListener("hashchange",route); book.addEventListener("change",route);      // folding and unfolding
+
+// ---- the implant demo: 12 units = 1 mm; the number is the distance from the implant to the nerve canal
+(()=>{
+  const U=12, C=[206,296,17], imp=$("#imp"), gap=$("#demo .gap"), num=$("#demo .num"), out=$("#demo output"), svg=$("#demo svg"), p={x:200,y:62,a:0}; let drag=null, touched=false;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pt=e=>{const m=svg.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
+  function draw(){
+    imp.setAttribute("transform",`translate(${p.x} ${p.y}) rotate(${p.a})`);
+    const r=p.a*Math.PI/180, c=Math.cos(r), s=Math.sin(r), T=(x,y)=>[p.x+x*c-y*s,p.y+x*s+y*c], poly=[T(-25,0),T(-18,104),T(-6,120),T(6,120),T(18,104),T(25,0)]; let best=null;
+    for(let i=0;i<poly.length-1;i++){const[a,b]=[poly[i],poly[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((C[0]-a[0])*dx+(C[1]-a[1])*dy)/(dx*dx+dy*dy),0,1),q=[a[0]+t*dx,a[1]+t*dy],d=Math.hypot(q[0]-C[0],q[1]-C[1]);if(!best||d<best.d)best={d,q}}
+    const mm=Math.max(0,(best.d-C[2])/U), k=C[2]/best.d, e=[C[0]+(best.q[0]-C[0])*k,C[1]+(best.q[1]-C[1])*k];
+    gap.setAttribute("d",mm>.05?`M${best.q}L${e}`:""); num.innerHTML=`${mm.toFixed(1)}<tspan dx="4">mm</tspan>`; num.setAttribute("y",clamp((best.q[1]+e[1])/2+18,60,380));
+    demo.classList.toggle("near",mm<2); out.textContent=mm<2?"קרוב מדי לעצב. כדאי להרים או להטות.":touched?"מרחק בטוח מהעצב":"גררו את השתל. הנקודה הצהובה מטה אותו.";
+    imp.setAttribute("aria-valuenow",mm.toFixed(1)); imp.setAttribute("aria-valuetext",`${mm.toFixed(1)} מילימטר מהעצב`);
+  }
+  imp.addEventListener("pointerdown",e=>{const[x,y]=pt(e);drag={t:!!e.target.closest("#tilt"),x:x-p.x,y:y-p.y};touched=true;stop=true;try{imp.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  imp.addEventListener("pointermove",e=>{if(!drag)return;const[x,y]=pt(e);if(drag.t)p.a=clamp(-Math.atan2(x-p.x,Math.max(20,y-p.y))*180/Math.PI,-28,28);else{p.x=clamp(x-drag.x,165,238);p.y=clamp(y-drag.y,24,170)}draw()});
+  for(const t of["pointerup","pointercancel"])imp.addEventListener(t,()=>drag=null);
+  imp.addEventListener("keydown",e=>{const k={ArrowUp:[0,-4,0],ArrowDown:[0,4,0],ArrowLeft:[0,0,2],ArrowRight:[0,0,-2]}[e.key];if(!k)return;e.preventDefault();touched=stop=true;p.y=clamp(p.y+k[1],24,170);p.a=clamp(p.a+k[2],-28,28);draw()});
+  // once, on arrival: the implant comes down into the bone
+  let stop=matchMedia("(prefers-reduced-motion:reduce)").matches; const Y0=-120,Y1=70,A1=-7,t0=performance.now()+350;
+  if(stop){p.y=Y1;p.a=A1}else{p.y=Y0;(function f(n){if(stop){p.y=Math.max(p.y,24);draw();return}const t=clamp((n-t0)/1500,0,1),q=1-Math.pow(1-t,3);p.y=Y0+(Y1-Y0)*q;p.a=A1*q;draw();if(t<1)requestAnimationFrame(f)})(performance.now())}
+  draw();
+})();
 
 // install as app
 let deferred=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("#installBtn").hidden=true};
-const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-if(isIOS&&!standalone) $("#iosHint").style.display="block";
+if(isIOS&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone)) $("#iosHint").style.display="block";
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 render(); route();

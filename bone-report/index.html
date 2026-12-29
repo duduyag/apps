@@ -6,23 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b0e12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bone Report"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#081427"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bone Report"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
 <style>
-:root { --bg:#101317; --panel:#181c22; --line:#2a313b; --txt:#e6e9ee; --dim:#9aa3ae; --acc:#00b8d4; --yel:#ffe600; }
+@font-face { font-family:Karantina; font-weight:700; src:url(data:font/woff2;base64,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) format('woff2'); }
+:root { --bg:#0c1c35; --panel:#142d51; --line:#2b4b77; --txt:#edf4f9; --dim:#a9bccd; --acc:#8fc6ee; --yel:#ffd21f; --field:#0a1830; }
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font: 14px "Segoe UI", Arial, sans-serif; overflow:hidden; }
-header { display:flex; align-items:center; gap:10px; padding:6px 10px; background:#0b0e12; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header { display:flex; align-items:center; gap:10px; padding:6px 10px; background:#081427; border-bottom:1px solid var(--line); flex-wrap:wrap; }
 header h1 { font-size:16px; margin:0 8px 0 0; color:var(--acc); white-space:nowrap; }
-.ver { font-size:12px; color:#9aa3ae; font-weight:500; border:1px solid #36404c; border-radius:9px; padding:1px 7px; margin-left:4px; vertical-align:middle; }
+.ver { font-size:12px; color:#9aa3ae; font-weight:500; border:1px solid #3a5f90; border-radius:9px; padding:1px 7px; margin-left:4px; vertical-align:middle; }
 #patient { color:var(--dim); font-size:12.5px; flex:1; min-width:200px; }
-nav { display:flex; gap:4px; padding:6px 10px; background:#0e1116; border-bottom:1px solid var(--line); align-items:center; flex-wrap:wrap; }
-button, .btn { background:#232a33; color:var(--txt); border:1px solid #36404c; border-radius:5px; padding:6px 11px; font:inherit; cursor:pointer; white-space:nowrap; }
-button:hover, .btn:hover { background:#2d3640; }
+nav { display:flex; gap:4px; padding:6px 10px; background:var(--field); border-bottom:1px solid var(--line); align-items:center; flex-wrap:wrap; }
+button, .btn { background:#1d3f6c; color:var(--txt); border:1px solid #3a5f90; border-radius:8px; padding:6px 11px; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.ic { width:1.3em; height:1.3em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+:focus-visible { outline:3px solid var(--yel); outline-offset:1px; }
+button:hover, .btn:hover { background:#27508a; }
 button:disabled { opacity:.4; cursor:default; }
-button.on { background:#00596a; border-color:var(--acc); }
-button.primary { background:#00798d; border-color:#00b8d4; font-weight:600; }
+button.on { background:#edf4f9; color:#10213a; border-color:#edf4f9; }
+button.primary, .btn.primary { background:var(--yel); border-color:var(--yel); color:#10213a !important; font-weight:700; }
+button.primary:hover, .btn.primary:hover { background:#ffdf5c; }
 .stepbtn { border-radius:16px; }
-.stepbtn.on { background:var(--acc); color:#001014; font-weight:700; }
+.stepbtn.on { background:var(--yel); border-color:var(--yel); color:#10213a; font-weight:700; }
 #jawBadge { margin-left:auto; color:var(--yel); font-weight:600; }
 main { position:absolute; top:84px; bottom:34px; left:0; right:0; }
 .step { position:absolute; inset:0; display:none; gap:8px; padding:8px; }
@@ -32,24 +36,29 @@ main { position:absolute; top:84px; bottom:34px; left:0; right:0; }
 .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
 .row label { color:var(--dim); }
 input[type=range] { width:100%; }
-input[type=number] { width:64px; background:#0e1116; color:var(--txt); border:1px solid #36404c; border-radius:4px; padding:4px; }
-textarea, input[type=text] { width:100%; background:#0e1116; color:var(--txt); border:1px solid #36404c; border-radius:4px; padding:6px; font:inherit; }
+input[type=number] { width:64px; background:var(--field); color:var(--txt); border:1px solid #3a5f90; border-radius:4px; padding:4px; }
+textarea, input[type=text] { width:100%; background:var(--field); color:var(--txt); border:1px solid #3a5f90; border-radius:4px; padding:6px; font:inherit; }
 textarea { direction:rtl; height:110px; }
 canvas { display:block; width:100%; height:100%; background:#000; border-radius:6px; }
 .cvwrap { flex:1; min-width:0; min-height:0; position:relative; border:1px solid var(--line); border-radius:6px; }
 .cvlabel { position:absolute; top:6px; left:8px; color:var(--dim); font-size:12px; pointer-events:none; }
 .col { display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
-footer { position:absolute; bottom:0; left:0; right:0; height:34px; display:flex; align-items:center; gap:12px; padding:0 10px; background:#0b0e12; border-top:1px solid var(--line); }
+footer { position:absolute; bottom:0; left:0; right:0; height:34px; display:flex; align-items:center; gap:12px; padding:0 10px; background:#081427; border-top:1px solid var(--line); }
 #status { flex:1; color:#cfe8ee; font-size:12.5px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 footer label { color:var(--dim); font-size:12px; }
 footer input[type=range] { width:110px; }
 #busy { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; }
 #busy div { background:var(--panel); padding:22px 30px; border-radius:10px; border:1px solid var(--line); font-size:15px; }
-#dropzone { margin:auto; width:min(640px, 90%); border:2px dashed #3b4654; border-radius:14px; padding:40px; text-align:center; display:flex; flex-direction:column; gap:16px; align-items:center; }
-#dropzone.over { border-color:var(--acc); background:#0d1d22; }
-#dropzone h2 { margin:0; }
-.opt { display:flex; flex-direction:column; gap:14px; align-items:center; } .opt.rep { border-top:1px solid var(--line); padding-top:22px; margin-top:8px; }
-body.phone .opt.rep { order:-1; border:0; padding:0; } body.phone .opt.scan { border-top:1px solid var(--line); padding-top:18px; } body.phone .opt.scan p:last-child { display:none; } body.phone #installBtn, body.phone #installHint { order:-1; }
+#dropzone { flex:1; min-width:0; display:grid; grid-template-columns:1fr 1fr; border-radius:12px; overflow:auto; }
+#dropzone.over { outline:4px dashed var(--yel); outline-offset:-8px; }
+#dropzone .art { display:grid; place-items:center; background:radial-gradient(circle at 50% 50%, #2a568c 0, #142d51 46%, var(--bg) 72%); min-height:0; }
+#dropzone .art svg { width:100%; height:100%; max-height:min(74vh,620px); display:block; }
+.start { align-self:center; padding:24px 32px; max-width:560px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.start h2 { margin:0 0 14px; font:700 clamp(46px,5.6vw,84px)/.86 Karantina,Arial,sans-serif; text-wrap:balance; }
+.start .btn.big { width:100%; max-width:420px; min-height:58px; } .start .hint { font-size:14px; margin-bottom:10px; max-width:46ch; }
+.start .safe { margin:4px 0 0; padding-left:12px; border-left:4px solid var(--yel); font-size:14.5px; font-weight:600; }
+body.image nav { display:none; }
+body.phone .desk { display:none; }
 .big { font-size:17px; padding:12px 22px; }
 table { border-collapse:collapse; width:100%; font-size:13px; }
 td, th { padding:3px 6px; border-bottom:1px solid var(--line); text-align:left; }
@@ -59,9 +68,9 @@ tr[data-s] { cursor:pointer; } tr.sel { background:#0d3a44; } .miss { color:#666
 #review { display:none; color:#ff9f1a; font-size:12.5px; }
 #help { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:60; }
 #help .box { background:var(--panel); border:1px solid var(--line); border-radius:12px; width:min(760px,92%); max-height:86%; overflow:auto; padding:20px 26px; line-height:1.55; }
-kbd { background:#2a313b; border-radius:3px; padding:1px 5px; font-size:12px; }
+kbd { background:#2b4b77; border-radius:3px; padding:1px 5px; font-size:12px; }
 .warn { color:#ff9f1a; font-size:12px; }
-select { background:#0e1116; color:var(--txt); border:1px solid #36404c; border-radius:4px; padding:5px; font:inherit; }
+select { background:var(--field); color:var(--txt); border:1px solid #3a5f90; border-radius:4px; padding:5px; font:inherit; }
 .impl { border:1px solid var(--line); border-radius:6px; padding:5px 7px; margin-bottom:5px; cursor:pointer; font-size:13px; position:relative; }
 .impl.sel { border-color:#7CFC00; background:#14240f; }
 .impl button { position:absolute; top:4px; padding:2px 7px; font-size:12px; } .impl .go { right:36px; } .impl .del { right:4px; }
@@ -99,7 +108,10 @@ body.phone .side { width:auto !important; min-width:0; max-height:44%; order:2; 
 body.phone .col { min-height:0; }
 body.phone #step-open { overflow:auto; }
 body.phone #step-report .side { max-height:none; order:0; }
-body.phone #dropzone { border:0; padding:12px; width:100%; gap:12px; }
+body.phone:not(.wide) #dropzone { grid-template-columns:1fr; grid-template-rows:minmax(150px,38svh) auto; }
+body.phone .start { align-self:start; padding:14px 18px 18px; max-width:none; } body.phone:not(.wide) .start h2 { font-size:clamp(44px,13vw,82px); } body.phone .start .btn.big { max-width:none; }
+body.phone.wide .start { align-self:center; padding:14px 26px; } body.phone.wide .start h2 { font-size:clamp(38px,6vw,64px); margin-bottom:8px; }
+body.phone.wide.noscan #step-open { padding:0; }
 body.phone .mbar { display:flex; flex-direction:column; gap:4px; order:1; }
 body.phone .mbar > div { display:flex; gap:4px; align-items:center; }
 body.phone .mbar button, body.phone .mbar select { flex:1 1 auto; padding:6px 7px; min-width:0; }
@@ -108,23 +120,25 @@ body.phone #step-image .side { position:absolute; left:4px; right:4px; bottom:4p
 body.phone.sheet #step-image .side { display:flex; }
 body.phone.wide .step { flex-direction:row; }
 body.phone.wide .side { max-height:none; width:44% !important; }
-body.phone.wide .mbar { width:172px; overflow:auto; }
+body.phone.wide .mbar { width:178px; overflow:auto; }
+body.phone.wide .mbar #mbPlace, body.phone.wide .mbar #mbRuler, body.phone.wide .mbar #mbFlip, body.phone.wide .mbar #mbMore { flex:1 1 100%; min-height:48px; }
 body.phone.wide .mbar > div { flex-wrap:wrap; }
 body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !important; }
 </style>
 </head>
 <body class="noscan">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 000 12h3"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></symbol><symbol id="i-implant" viewBox="0 0 24 24"><path d="M8 4h8l-1.6 13L12 21l-2.4-4zM8.4 8h7.2M8.9 12h6.2"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V5M8 5L4 9M8 5l4 4M16 4v15M16 19l-4-4M16 19l4-4"/></symbol><symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol><symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M6 12v8h12v-8"/></symbol><symbol id="i-both" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></svg>
 <header>
   <h1>DICOM Bone Report <span id="appVer" class="ver"></span></h1>
-  <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶<span class="tx"> Undo</span></button>
-  <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷<span class="tx"> Redo</span></button>
+  <button id="undoBtn" title="Undo (Ctrl+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="tx"> Undo</span></button>
+  <button id="redoBtn" title="Redo (Ctrl+Y)" disabled><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg><span class="tx"> Redo</span></button>
   <span id="patient">No scan open</span>
-  <button id="toolRuler" title="Ruler (R): drag a straight line, length in mm">📏 Ruler</button>
+  <button id="toolRuler" title="Ruler (R): drag a straight line, length in mm"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>Ruler</button>
   <button id="toggleMeas" class="on" title="Show / hide the yellow measurements (H)">Measurements: shown</button>
   <button id="toggleRulers" class="on" title="Show / hide rulers (J)">Rulers: shown</button>
-  <button id="saveCase" title="Save the case (Ctrl+S)">💾 Save case</button>
-  <label class="btn" title="Open a saved case">📂 Open case<input id="openCase" type="file" accept=".json" hidden></label>
-  <button id="helpBtn">? Help</button>
+  <button id="saveCase" title="Save the case (Ctrl+S)"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save case</button>
+  <label class="btn" title="Open a saved case"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Open case<input id="openCase" type="file" accept=".json" hidden></label>
+  <button id="helpBtn" aria-label="Help">?<span class="tx"> Help</span></button>
 </header>
 <nav>
   <button class="stepbtn on" data-step="open">1 · Open scan</button>
@@ -139,20 +153,24 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
   <!-- 1 open -->
   <section class="step" id="step-open">
     <div id="dropzone">
-      <div class="opt scan">
-      <h2>Open a CBCT / CT scan</h2>
-      <p class="hint">Choose the folder that contains the DICOM files (or drag the folder here).<br>Everything stays on this device — no file is uploaded.</p>
-      <label class="btn primary big">📁 Choose DICOM folder<input id="folderInput" type="file" webkitdirectory directory multiple hidden></label>
-      <p class="hint phoneOnly">Full scans need a computer: they are hundreds of files and a lot of memory. On the phone use a finished report, above.</p>
-      <p class="hint">Supported: uncompressed DICOM (most CBCT exports), RLE and JPEG-lossless. If a scan does not open, export it again as “uncompressed DICOM” from the scanner software.</p>
+      <div class="art" aria-hidden="true"><svg viewBox="35 30 340 350">
+        <defs><filter id="bone" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".16 .13" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .77  0 0 0 0 .83  0 0 0 0 .88  1.9 0 0 0 -.72"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <linearGradient id="ti"><stop offset="0" stop-color="#71889c"/><stop offset=".35" stop-color="#eef4f8"/><stop offset="1" stop-color="#6b8297"/></linearGradient><path id="jaw" d="M158 78C172 60 226 58 244 74c20 18 20 52 30 88 12 42 24 84 14 126-8 38-40 66-78 68-42 2-76-22-88-62-12-42 6-76 14-114 8-40 6-84 22-102z"/></defs>
+        <use href="#jaw" fill="#24487a"/><use href="#jaw" filter="url(#bone)" fill="#fff"/><use href="#jaw" fill="none" stroke="#e9f1f6" stroke-width="13" stroke-linejoin="round"/>
+        <circle cx="206" cy="296" r="17" fill="#12294a" stroke="#e9f1f6" stroke-width="4"/><circle cx="206" cy="296" r="6" fill="#ff5a4a"/><path d="M212 190L207 279M203 190h18M198 279h18" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(200 70) rotate(-7)"><path d="M-25 0h50l-7 104-12 16h-12l-12-16z" fill="url(#ti)" stroke="#10213a" stroke-width="2"/><g stroke="#10213a" stroke-width="3" opacity=".55" fill="none"><path d="M-23.0 14h46.0"/><path d="M-22.1 27h44.2"/><path d="M-21.2 40h42.4"/><path d="M-20.3 53h40.6"/><path d="M-19.4 66h38.8"/><path d="M-18.5 79h37.0"/><path d="M-17.6 92h35.2"/><path d="M-16.7 105h33.4"/></g><path d="M-19 0v-12h38V0" fill="#dfe9f0" stroke="#10213a" stroke-width="2"/></g>
+      </svg></div>
+      <div class="start">
+        <h2>Plan implants on the CT you already have</h2>
+        <label class="btn primary big"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Open a report (PDF or picture)<input id="reportInput" type="file" accept=".pdf,application/pdf,image/*" multiple hidden></label>
+        <p class="hint">Cross-section reports from iRYS, CTdent, this program and similar layouts. An implant you place on a slice appears on the panorama too.</p>
+        <label class="btn big"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Open a CBCT / CT scan<input id="folderInput" type="file" webkitdirectory directory multiple hidden></label>
+        <p class="hint phoneOnly">Full scans need a computer: they are hundreds of files.</p>
+        <p class="hint desk">Choose the folder with the DICOM files, or drag it here. If a scan does not open, export it again as “uncompressed DICOM”.</p>
+        <p class="safe">Your files stay on this device. Nothing is uploaded.</p>
+        <button id="installBtn" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Install as an app</button>
+        <p class="hint" id="installHint"></p>
       </div>
-      <div class="opt rep">
-      <h2>Plan implants on a finished report</h2>
-      <p class="hint">A PDF or picture (JPG, PNG…) of a cross-section report from iRYS, CTdent or this program. The slice numbers, the mm rulers and the panorama lines are read from the page; an implant placed on a slice also appears on the panorama.</p>
-      <label class="btn big">📄 Open report PDF / image<input id="reportInput" type="file" accept=".pdf,application/pdf,image/*" multiple hidden></label>
-      </div>
-      <button id="installBtn" style="display:none">⬇ Install as an app</button>
-      <p class="hint" id="installHint"></p>
     </div>
   </section>
 
@@ -160,21 +178,21 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
   <section class="step" id="step-image">
     <div class="col"><div class="cvwrap"><canvas id="cvImage"></canvas><span class="cvlabel">Wheel = zoom · drag empty area = pan · double-click = fit page</span></div></div>
     <div class="mbar">
-      <div><button id="mbPrev">◀</button><b id="mbPage"></b><button id="mbNext">▶</button><select id="mbD" aria-label="Implant diameter"></select><select id="mbL" aria-label="Implant length"></select><button id="mbFit" title="Show the whole page">⤢</button></div>
-      <div><button id="mbPlace">➕ Implant</button><button id="mbRuler">📏 Ruler</button><button id="mbFlip">⇅ Flip</button><button id="mbDel" aria-label="Delete implant">🗑</button><button id="mbMore">☰<span id="mbWarn" style="display:none"> ⚠</span></button></div>
+      <div><button id="mbPrev"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><b id="mbPage"></b><button id="mbNext"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><select id="mbD" aria-label="Implant diameter"></select><select id="mbL" aria-label="Implant length"></select><button id="mbFit" title="Show the whole page"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button></div>
+      <div><button id="mbPlace"><svg class="ic" aria-hidden="true"><use href="#i-implant"/></svg>Implant</button><button id="mbRuler"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>Ruler</button><button id="mbFlip"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>Flip</button><button id="mbDel" aria-label="Delete implant"><svg class="ic" aria-hidden="true"><use href="#i-del"/></svg></button><button id="mbMore"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span id="mbWarn" style="display:none"> ⚠</span></button></div>
     </div>
     <div class="side" style="width:330px">
-      <button id="sheetClose" class="phoneOnly">✕ Close</button>
-      <div class="row"><button id="imgPrev">◀</button><span id="imgPage" style="font-weight:700"></span><button id="imgNext">▶</button><label class="btn" title="Add more pages of the same report; the implants stay">➕ Pages<input id="imgAdd" type="file" accept=".pdf,application/pdf,image/*" multiple hidden></label></div>
+      <button id="sheetClose" class="phoneOnly"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
+      <div class="row"><button id="imgPrev"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span id="imgPage" style="font-weight:700"></span><button id="imgNext"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><label class="btn" title="Add more pages of the same report; the implants stay"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Pages<input id="imgAdd" type="file" accept=".pdf,application/pdf,image/*" multiple hidden></label></div>
       <h3>Implants</h3>
       <div class="row"><select id="imgD"></select><select id="imgL"></select></div>
-      <div class="row"><button id="imgPlace">➕ Place implant</button><button id="imgApply">Apply size to selected</button></div>
-      <div class="row"><button id="imgFlip" title="Turn the selected implant upside down (F)">⇅ Flip implant</button><button id="imgDel" title="Delete the selected implant (Del)">🗑 Delete</button></div>
+      <div class="row"><button id="imgPlace"><svg class="ic" aria-hidden="true"><use href="#i-implant"/></svg>Place implant</button><button id="imgApply">Apply size to selected</button></div>
+      <div class="row"><button id="imgFlip" title="Turn the selected implant upside down (F)"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>Flip implant</button><button id="imgDel" title="Delete the selected implant (Del)"><svg class="ic" aria-hidden="true"><use href="#i-del"/></svg>Delete</button></div>
       <p>Click on a <b>slice</b> or on the <b>panorama</b>. The implant sits on that slice number and appears on every page of the report. Drag the body to move it. Drag the green point to tilt: on the slice bucco-lingual, on the panorama mesio-distal. A mesio-distal tilt is seen on the slices: each slice shows exactly the part of the implant that passes through it (dashed = whole implant). <kbd>F</kbd> or “Flip implant” turns it upside down, <kbd>Del</kbd> removes it.</p>
       <p>If the wrong jaw was recognised, change it here; all implants of the report turn with it.</p>
       <div class="row"><label><input type="radio" name="imgJaw" value="mandible"> Lower jaw</label><label><input type="radio" name="imgJaw" value="maxilla"> Upper jaw</label></div>
       <div id="imgList"></div>
-      <div class="row"><button id="imgRuler">📏 Ruler (mm)</button></div>
+      <div class="row"><button id="imgRuler"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>Ruler (mm)</button></div>
       <h3>Calibration (read from the page)</h3>
       <p id="imgCal" class="hint"></p>
       <div class="row"><label>First slice no.</label><input id="imgFirst" type="number" style="width:64px"><label>First line no.</label><input id="imgLine1" type="number" step="10" style="width:64px" title="Number at the first long line of the panorama"></div>
@@ -185,7 +203,7 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <div class="row"><button id="imgLines" title="If the panorama numbers were not read: click two numbered lines">Set panorama lines…</button></div>
       <label class="hint"><input type="checkbox" id="imgShowCal" checked> show detected slices and lines</label>
       <h3>Export</h3>
-      <div class="row"><button id="imgPdf">📄 PDF</button><button id="imgJpg">🖼 JPG</button><button id="imgAll">📦 Both</button></div>
+      <div class="row"><button id="imgPdf"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF</button><button id="imgJpg"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>JPG</button><button id="imgAll"><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>Both</button></div>
       <button onclick="goStep('open')">← Back to start</button>
     </div>
   </section>
@@ -254,9 +272,9 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <div class="cvwrap"><canvas id="cvTile"></canvas></div>
     </div>
     <div class="side" style="width:310px">
-      <div class="row"><button id="prevM" title="previous measured slice (Shift+←)">◀◀</button><button id="prev1" title="one slice back (←)">◀</button>
+      <div class="row"><button id="prevM" title="previous measured slice (Shift+←)"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg>◀</button><button id="prev1" title="one slice back (←)"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
         <span style="font-size:18px;font-weight:700;min-width:44px;text-align:center" id="sliceNo"></span>
-        <button id="next1" title="one slice forward (→)">▶</button><button id="nextM" title="next measured slice (Shift+→)">▶▶</button></div>
+        <button id="next1" title="one slice forward (→)"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><button id="nextM" title="next measured slice (Shift+→)"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>▶</button></div>
       <span class="hint" id="sliceKind"></span>
       <span class="hint" id="navHint" style="font-size:11.5px"></span>
       <div class="row"><span class="hval" id="hVal">—</span><span class="hval" id="wVal" style="color:#00e5ff">—</span></div>
@@ -267,8 +285,8 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <label class="hint"><input type="checkbox" id="fMin"> scan ends before the floor (prints ≥)</label>
       <h3>Implants</h3>
       <div class="row"><select id="implD"></select><select id="implL"></select></div>
-      <div class="row"><button id="implPlace" title="Place an implant (I), then click on the cross-section">➕ Place implant</button><button id="implApply" title="Give the selected implant the size chosen above">Apply size to selected</button></div>
-      <div class="row"><button id="implFlip" title="Turn the selected implant upside down (F)">⇅ Flip implant</button></div>
+      <div class="row"><button id="implPlace" title="Place an implant (I), then click on the cross-section"><svg class="ic" aria-hidden="true"><use href="#i-implant"/></svg>Place implant</button><button id="implApply" title="Give the selected implant the size chosen above">Apply size to selected</button></div>
+      <div class="row"><button id="implFlip" title="Turn the selected implant upside down (F)"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>Flip implant</button></div>
       <p>The lists set the size of the next implant. Drag the body to move, drag the green apex point to tilt: here bucco-lingual, on the panorama mesio-distal. <kbd>F</kbd> turns the selected implant upside down, <kbd>Del</kbd> removes it.</p>
       <div id="implList"></div>
       <h3>Mandibular nerve</h3>
@@ -307,8 +325,8 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <label class="hint" title="iRYS / CTdent do not mirror the slices: on the patient's left side lingual is on the left and buccal on the right"><input type="checkbox" id="incSides" checked> slice sides as in iRYS (B on the right for the patient's left side)</label>
       <label class="hint"><input type="checkbox" id="incTable" checked> add a summary table page</label>
       <label class="hint"><input type="checkbox" id="inc3d" checked> add the 3D page</label>
-      <button id="makeDefault" class="primary big">⬇ Export</button>
-      <div class="row"><button id="makePdf">📄 PDF</button><button id="makeJpg">🖼 JPG</button><button id="makeAll">📦 All formats</button></div>
+      <button id="makeDefault" class="primary big"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Export</button>
+      <div class="row"><button id="makePdf"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF</button><button id="makeJpg"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>JPG</button><button id="makeAll"><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>All formats</button></div>
       <div class="row"><label>Default format:</label>
         <label class="hint"><input type="radio" name="defFmt" value="pdf"> PDF</label>
         <label class="hint"><input type="radio" name="defFmt" value="jpg"> JPG</label>
@@ -332,7 +350,7 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
   <button id="wReset">Reset</button>
 </footer>
 <div id="tip" style="position:fixed;display:none;z-index:40;pointer-events:none;background:rgba(10,14,18,.92);border:1px solid #7CFC00;border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.35;color:#e6ffe0"></div>
-<div id="shareBox"><div><b>Ready</b><pre id="shareList"></pre><button id="shareGo" class="primary big">📤 Share (WhatsApp, mail…)</button><button id="shareSave" class="big">⬇ Save to this device</button><button id="shareClose">Close</button></div></div>
+<div id="shareBox"><div><b>Ready</b><pre id="shareList"></pre><button id="shareGo" class="primary big"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share (WhatsApp, mail…)</button><button id="shareSave" class="big"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Save to this device</button><button id="shareClose">Close</button></div></div>
 <div id="updateBar"><span>A new version is ready. Export your work first, then update.</span><button id="updateGo" class="primary">Update</button><button id="updateLater">Later</button></div>
 <div id="busy"><div id="busyMsg">Working…</div></div>
 <div id="help"><div class="box">
@@ -816,7 +834,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 "use strict";
 const TOUCH = (() => {
   let at = null;                         // finger position while editing (for the magnifier)
-  const isPhone = () => window.matchMedia("(max-width: 820px), (max-height: 500px)").matches;
+  const isPhone = () => window.matchMedia("(max-width: 820px), (max-height: 500px), (pointer: coarse) and (max-width: 1000px) and (max-height: 700px)").matches;
   // h: { down, move, up, cancel, zoom(x, y, factor, dx, dy), context, tapOnly(), panning() }
   function bind(cv, h) {
     cv.style.touchAction = "none";
@@ -3380,7 +3398,9 @@ const IMGREP = (() => {
 
   // ------------------------------------------------------------------ interaction
   const toPage = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left - view.px) / view.z, (e.clientY - b.top - view.py) / view.z]; };
-  function fit() { const p = P(); if (!p || !cv) return; const W = cv.clientWidth, H = cv.clientHeight; view.z = Math.min(W / p.W, H / p.H) * 0.98; view.px = (W - p.W * view.z) / 2; view.py = (H - p.H * view.z) / 2; }
+  let fitted = null;      // on a low, wide screen (open iPhone Duo) the page starts at full width with the panorama on top
+  function fit(toggle) { const p = P(); if (!p || !cv) return; const W = cv.clientWidth, H = cv.clientHeight, c = document.body.classList, same = fitted && Math.abs(view.z - fitted.z) < 1e-6 && Math.abs(view.py - fitted.py) < 1;
+    const wide = toggle === true && same ? !fitted.wide : c.contains("phone") && c.contains("wide") && p.H > p.W; view.z = (wide ? W / p.W : Math.min(W / p.W, H / p.H)) * 0.98; view.px = (W - p.W * view.z) / 2; view.py = wide ? 4 : (H - p.H * view.z) / 2; fitted = { z: view.z, py: view.py, wide }; }
   function inPano(x, y) { const p = P(); return p && p.pano && p.pano.y0 != null && y >= p.pano.y0 && y <= p.pano.y1; }
   function hitImplant(x, y) {
     const tol = TOUCH.tol(12) / view.z;
@@ -3458,7 +3478,7 @@ const IMGREP = (() => {
   function mbarInit() {
     const go = (a, b) => $(a).addEventListener("click", () => $(b).click()); go("#mbPrev", "#imgPrev"); go("#mbNext", "#imgNext"); go("#mbPlace", "#imgPlace"); go("#mbRuler", "#imgRuler"); go("#mbFlip", "#imgFlip"); go("#mbDel", "#imgDel");
     for (const id of ["#mbPlace", "#mbRuler"]) $(id).addEventListener("click", () => { sheet(false); mbar(); if (st.tool === "implant") APP.status("Zoom in with two fingers, then tap the slice or the panorama where the implant starts."); if (st.tool === "ruler") APP.status("Drag a line. A long press on a line deletes it."); });
-    $("#mbFit").addEventListener("click", () => { fit(); draw(); }); $("#mbMore").addEventListener("click", () => sheet(!document.body.classList.contains("sheet"))); $("#sheetClose").addEventListener("click", () => sheet(false));
+    $("#mbFit").addEventListener("click", () => { fit(true); draw(); }); $("#mbMore").addEventListener("click", () => sheet(!document.body.classList.contains("sheet"))); $("#sheetClose").addEventListener("click", () => sheet(false));
     for (const [m, s] of [["#mbD", "#imgD"], ["#mbL", "#imgL"]]) { $(m).innerHTML = $(s).innerHTML; $(m).addEventListener("change", () => { $(s).value = $(m).value; if (st.sel) $("#imgApply").click(); }); }
   }
   const sheet = on => { document.body.classList.toggle("sheet", on); };
@@ -3576,7 +3596,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const deg = Math.PI / 180;
 
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const APP = {
   S: null, tool: null, spaceDown: false, showMeas: true, showRulers: true, showImplants: true, showNerve: true, step: "open",
   win: { level: 0, width: 0.85 }, _dirty: false,
