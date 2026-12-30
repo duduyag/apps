@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Sync</title><link rel="icon" href="/icon.png">
+<style>
+body{margin:0;background:#0b1110;color:#e8f0ef;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:32px 20px}
+h1{margin:0;font-size:30px}h2{font-size:20px;margin:0 0 10px}
+.ok{color:#4ade80;margin:4px 0 22px}.mut{color:#9db3b0;font-size:15px}
+section{background:#152120;border-radius:14px;padding:20px;margin-bottom:16px}
+.phone{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}.phone img{width:220px;background:#fff;border-radius:10px;image-rendering:pixelated}
+.phone>div{flex:1;min-width:260px}ol{padding-inline-start:22px;margin:0 0 12px}
+code{direction:ltr;unicode-bidi:isolate;word-break:break-all;background:#0b1110;padding:3px 8px;border-radius:6px;font-size:14px;display:inline-block}
+input[type=text]{width:100%;box-sizing:border-box;direction:ltr;text-align:left;padding:11px;border-radius:9px;border:1px solid #35534f;background:#0b1110;color:inherit;font:inherit;margin-bottom:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 18px;background:#0f766e;color:#fff;cursor:pointer}
+button.line{background:none;border:1px solid #46645f}button:focus-visible,input:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+form{display:inline-block;margin:0 0 0 8px}form.w{display:block;margin:0 0 10px}
+.msg{padding:12px 16px;border-radius:10px;background:#12382a;margin-bottom:16px}.bad{background:#4a1d1d}
+</style></head><body><main>
+<h1>Photo Sync</h1><p class="ok">פועלת ברקע במחשב {{.Host}}. אפשר לסגור את הדף.</p>
+{{if .Msg}}<div class="msg">{{.Msg}}</div>{{end}}{{if .Bad}}<div class="msg bad">{{.Bad}}</div>{{end}}
+<section><h2>חיבור טלפון</h2><div class="phone">{{if .QR}}<img src="{{.QR}}" alt="קוד QR לחיבור הטלפון">{{end}}<div>
+<ol><li>מחברים את הטלפון לאותה רשת Wi-Fi.</li><li>סורקים את הקוד עם המצלמה.</li><li>בדפדפן: שיתוף, ואז "הוסף למסך הבית".</li></ol>
+<code>{{.Main.URL}}</code>
+{{if .More}}<p class="mut">הטלפון לא מתחבר? נסה כתובת אחרת של המחשב:</p>{{range .More}}<p><code>{{.URL}}</code></p>{{end}}{{end}}
+<p class="mut">אם כתובת המחשב ברשת השתנתה, סורקים את הקוד מחדש. כתובת קבועה בראוטר מונעת את זה.</p></div></div></section>
+<section><h2>לאן התמונות נשמרות</h2>
+<form class="w" method="post" action="/admin/folder"><input type="hidden" name="secret" value="{{.C.Secret}}"><input type="text" name="folder" value="{{.C.Folder}}" aria-label="נתיב התיקייה"><button>שמירת התיקייה</button></form>
+<form method="post" action="/admin/open"><input type="hidden" name="secret" value="{{.C.Secret}}"><button class="line">פתיחת התיקייה</button></form></section>
+<section><h2>הפעלה עם Windows</h2><p>{{if .Auto}}פעילה: התוכנה עולה לבד בכל כניסה ל-Windows.{{else}}כבויה: התוכנה לא תעלה לבד.{{end}}</p>
+<form method="post" action="/admin/autostart"><input type="hidden" name="secret" value="{{.C.Secret}}"><input type="hidden" name="on" value="{{if .Auto}}0{{else}}1{{end}}"><button class="line">{{if .Auto}}כיבוי{{else}}הפעלה{{end}}</button></form>
+<form method="post" action="/admin/uninstall" onsubmit="return confirm('להסיר את Photo Sync? התמונות לא יימחקו.')"><input type="hidden" name="secret" value="{{.C.Secret}}"><button class="line">הסרת התוכנה</button></form></section>
+<p class="mut">גרסה {{.V}}</p></main></body></html>
