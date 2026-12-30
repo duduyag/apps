@@ -89,10 +89,10 @@ const APPS = [
   },
   {
     id: "tv-banners-manager", cat: "tv", icon: "🖥️", name: "TV Banners Manager",
-    desc: "תוכנת Windows לניהול הבאנרים בטלוויזיה: מוצאת את הממיר, מתקינה עליו את האפליקציה, עורכת ומפרסמת באנרים.",
-    version: "1.0.5",
+    desc: "תוכנת Windows לניהול הבאנרים בטלוויזיה: מוצאת את הממיר, מתקינה עליו את האפליקציה, עורכת ומפרסמת באנרים. בכל מחשב רשימה פרטית משלו, שמתחילה ריקה.",
+    version: "1.1.7",
     files: [
-      { label: "הורדה (ZIP)", url: REL + "TVBannersManager.zip", size: "57KB" },
+      { label: "הורדה (ZIP)", url: REL + "TVBannersManager.zip", size: "71KB" },
     ],
     steps: [
       "מורידים ופורסים את ה-ZIP.",
