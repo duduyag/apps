@@ -27,4 +27,4 @@ https://duduyag.github.io/apps/downloads/<file>
 | ClinicVault | duduyag/clinicvault (פרטי) |
 | DICOM Bone Report | duduyag/dicom-bone-report (פרטי) |
 | TV Banners | duduyag/tv-banners |
-| Photo Sync, Scheduled Restart, ClinicPrint, Implant Portal | התיקייה `programs/` במאגר הזה |
+| Photo Sync, Scheduled Restart, ClinicPrint, Implant Portal, Patient Call | התיקייה `programs/` במאגר הזה |
