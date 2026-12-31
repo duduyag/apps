@@ -324,7 +324,6 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <label class="hint"><input type="checkbox" id="incNerve" checked> include the mandibular nerve</label>
       <label class="hint" title="iRYS / CTdent do not mirror the slices: on the patient's left side lingual is on the left and buccal on the right"><input type="checkbox" id="incSides" checked> slice sides as in iRYS (B on the right for the patient's left side)</label>
       <label class="hint"><input type="checkbox" id="incTable" checked> add a summary table page</label>
-      <label class="hint"><input type="checkbox" id="inc3d" checked> add the 3D page</label>
       <button id="makeDefault" class="primary big"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Export</button>
       <div class="row"><button id="makePdf"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF</button><button id="makeJpg"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>JPG</button><button id="makeAll"><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>All formats</button></div>
       <div class="row"><label>Default format:</label>
@@ -340,7 +339,7 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <textarea id="disc"></textarea>
       <p>Header settings are remembered on this computer.</p>
     </div>
-    <div class="col" style="justify-content:center;align-items:center"><p class="hint" style="max-width:520px;font-size:14px">The report uses the CTdent layout: header, panorama with numbered position lines, 18 cross-sections per page (1 mm apart), heights in yellow, and an optional summary table and 3D page. It is saved to your Downloads folder.</p></div>
+    <div class="col" style="justify-content:center;align-items:center"><p class="hint" style="max-width:520px;font-size:14px">The report uses the CTdent layout: header, panorama with numbered position lines, 18 cross-sections per page (1 mm apart), heights in yellow, an optional summary table, and an implant plan page when implants were placed. It is saved to your Downloads folder.</p></div>
   </section>
 </main>
 <footer>
@@ -1724,57 +1723,8 @@ const VOL = (() => {
   // tile (u mm from buccal edge, z mm) -> 3D point
   function tileTo3D(arch, s, u, z) { const c = arch.C[s], n = arch.N[s], U = u - TILE_W / 2; return [c[0] - U*n[0], c[1] - U*n[1], z]; }
 
-  // ---------- simple 3D rendering (first-hit depth shading)
-  function render3D(V, T, arch, zb, zt, az = -35, el = 12, step = 0.35) {
-    const C = arch.C; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const p of C) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    x0 -= 16; x1 += 16; y0 -= 16; y1 += 16;
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (zb + zt) / 2;
-    const A = az * Math.PI / 180, E = el * Math.PI / 180;
-    // view from the front (−y) rotated by az around z, tilted by el
-    const fwd = [Math.sin(A) * Math.cos(E), Math.cos(A) * Math.cos(E), -Math.sin(E)];
-    const right = [Math.cos(A), -Math.sin(A), 0];
-    const up = cross(right, fwd);
-    const R = Math.hypot(x1 - x0, y1 - y0, zt - zb) / 2 + 2;
-    const W = Math.ceil(2 * R / step), H = W;
-    const depth = new Float32Array(W * H).fill(NaN);
-    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
-      const a = -R + c * step, b = R - r * step;
-      const ox = cx + a * right[0] + b * up[0] - R * fwd[0], oy = cy + a * right[1] + b * up[1] - R * fwd[1], oz = cz + a * right[2] + b * up[2] - R * fwd[2];
-      for (let t = 0; t < 2 * R; t += step) {
-        const x = ox + t * fwd[0], y = oy + t * fwd[1], z = oz + t * fwd[2];
-        if (x < x0 || x > x1 || y < y0 || y > y1 || z < zb || z > zt) continue;
-        if (V.sample(x, y, z) > T.thr && V.sample(x + step*fwd[0], y + step*fwd[1], z + step*fwd[2]) > T.thr) { depth[r * W + c] = t; break; }
-      }
-    }
-    // NaN-aware smoothing of the depth map (removes the stair-step look of voxel hits)
-    for (let it = 0; it < 3; it++) {
-      const src = depth.slice();
-      for (let r = 2; r < H - 2; r++) for (let c = 2; c < W - 2; c++) {
-        const i = r * W + c; if (isNaN(src[i])) continue; let a = 0, n = 0;
-        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const v = src[i + dr * W + dc]; if (!isNaN(v) && Math.abs(v - src[i]) < 3) { a += v; n++; } }
-        depth[i] = a / n;
-      }
-    }
-    let dmin = 1e9, dmax = -1e9; for (const d of depth) if (!isNaN(d)) { dmin = Math.min(dmin, d); dmax = Math.max(dmax, d); }
-    const rgb = new Uint8ClampedArray(W * H * 4); const L3 = [0.4, 0.6, 0.7], ln = Math.hypot(...L3);
-    let bx0 = W, bx1 = 0, by0 = H, by1 = 0;
-    for (let r = 1; r < H - 1; r++) for (let c = 1; c < W - 1; c++) {
-      const i = r * W + c, d = depth[i]; if (isNaN(d)) continue;
-      const dl = isNaN(depth[i-1]) ? d : depth[i-1], dr = isNaN(depth[i+1]) ? d : depth[i+1];
-      const du = isNaN(depth[i-W]) ? d : depth[i-W], dd = isNaN(depth[i+W]) ? d : depth[i+W];
-      const nx = -(dr - dl) / 2, nz = (dd - du) / 2, nr = Math.hypot(nx, nz, step * 1.2);
-      const lam = Math.max(0, (nx * L3[0] + nz * L3[1] + step * 1.2 * L3[2]) / (nr * ln));
-      const dn = (d - dmin) / (dmax - dmin + 1e-6), sh = (0.25 + 0.75 * lam) * (1 - 0.45 * dn);
-      rgb[i*4] = 214 * sh; rgb[i*4+1] = 168 * sh; rgb[i*4+2] = 110 * sh; rgb[i*4+3] = 255;
-      bx0 = Math.min(bx0, c); bx1 = Math.max(bx1, c); by0 = Math.min(by0, r); by1 = Math.max(by1, r);
-    }
-    for (let i = 0; i < W * H; i++) if (!rgb[i*4+3]) rgb[i*4+3] = 255;
-    return { rgb, W, H, crop: bx1 > bx0 ? [bx0, by0, bx1, by1] : [0, 0, W-1, H-1] };
-  }
-
   return { PIX, TILE_W, TILE_H, Volume, loadFiles, thresholds, zProfile, findOcclusal, axialImage, sideMIP,
-    fitArch, extendArch, archFromCtrl, spline, resample, panorama, crossSection, tileTo3D, render3D, rotMatrix, mat3vec, gauss1d };
+    fitArch, extendArch, archFromCtrl, spline, resample, panorama, crossSection, tileTo3D, rotMatrix, mat3vec, gauss1d };
 })();
 
 // ---------------------------------------------------------------------------
@@ -2340,18 +2290,6 @@ const PDFREP = (() => {
       const note = (jaw === "mandible" ? `Height: crest to ${APP.cur().cMargin ? APP.cur().cMargin + " mm above " : ""}the top of the mandibular canal.  * = to the lower border (no canal).` : "Height: crest to sinus / nasal floor.  ≥ = scan ends before the floor (minimum value).")
         + `  Width: across the ridge ${APP.cur().wDepth} mm below the crest.  T ${sliceT()} mm, S ${GEO.arch().ds} mm.`;
       { ctx.font = "38px Arial"; const ln = [""]; for (const wd of note.split(" ")) { const tr = ln[ln.length - 1] + wd + " "; if (ctx.measureText(tr).width > PW - 240 && ln[ln.length - 1]) ln.push(wd + " "); else ln[ln.length - 1] = tr; } ln.forEach((q, i) => text(ctx, q, 120, PH - 330 - 56 * (ln.length - 1 - i), "38px Arial", WHT)); } text(ctx, "Measurement tolerance about ±1 mm. Verify every value before clinical use.", 120, PH - 270, "38px Arial", WHT);
-      footer(ctx, 1, 1); pages.push(cv);
-    }
-    if (opts.three) {
-      progress && progress("3D view…"); await tick();
-      const { cv, ctx } = newPage(); header(ctx, info, st, logo); placePano(ctx, pano, [], opts);
-      text(ctx, `T: ${panoT()}mm`, 8, 262 * F, "bold 34px Arial", YEL);
-      ctx.fillStyle = "rgb(0,110,230)"; ctx.fillRect(4, 273 * F, 66, 14 * F); text(ctx, "D1", 37, 280 * F, "bold 40px Arial", YEL, "center", "middle");
-      const r3 = VOL.render3D(V, S.T, A, pzb - 2, pzt + (jaw === "mandible" ? 8 : 0));
-      const c3 = document.createElement("canvas"); c3.width = r3.W; c3.height = r3.H; c3.getContext("2d").putImageData(new ImageData(r3.rgb, r3.W, r3.H), 0, 0);
-      const [x0, y0, x1, y1] = r3.crop, cw = x1 - x0 + 1, ch = y1 - y0 + 1;
-      const bx0 = 60 * F, by0 = 330 * F, bw = 540 * F, bh = 530 * F, sc = Math.min(bw / cw, bh / ch);
-      ctx.imageSmoothingQuality = "high"; ctx.drawImage(c3, x0, y0, cw, ch, bx0 + (bw - cw * sc) / 2, by0 + (bh - ch * sc) / 2, cw * sc, ch * sc);
       footer(ctx, 1, 1); pages.push(cv);
     }
     const imps = opts.implants ? IMPL.ordered() : [];
@@ -3688,7 +3626,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const deg = Math.PI / 180;
 
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const APP = {
   S: null, tool: null, spaceDown: false, showMeas: true, showRulers: true, showImplants: true, showNerve: true, step: "open",
   win: { level: 0, width: 0.85 }, _dirty: false,
@@ -4348,7 +4286,7 @@ const REPORT = {
     if (unrev && !confirm(`${unrev} lines were placed automatically or moved and are still marked "review". Export anyway?`)) return;
     busy(true, "Preparing pages…");
     try {
-      const opts = { meas: $("#incMeas").checked, rulers: $("#incRulers").checked, three: $("#inc3d").checked, table: $("#incTable").checked,
+      const opts = { meas: $("#incMeas").checked, rulers: $("#incRulers").checked, table: $("#incTable").checked,
         implants: $("#incImpl").checked, nerve: $("#incNerve").checked, sides: $("#incSides").checked };
       const pages = await PDFREP.pages(opts, m => { $("#busyMsg").textContent = m; });
       const i = APP.S.info, base = `${(i.name || "patient").replace(/[^\w\u0590-\u05FF -]/g, "").trim().replace(/\s+/g, "_")}_${APP.S.jaw}_bone`;

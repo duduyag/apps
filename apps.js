@@ -39,8 +39,8 @@ const APPS = [
   {
     id: "dicom-bone-report", cat: "windows", icon: "🦴", name: "DICOM Bone Report",
     desc: "פתיחת סריקות CBCT, מדידת גובה עצם במ\"מ ותכנון שתלים, גם על דוחות PDF ותמונות ממכוני צילום שונים, עם דף סיכום שתלים להדפסה. עובד בלי אינטרנט.",
-    version: "1.6.0",
-    files: [{ label: "הורדה (ZIP)", url: REL + "DICOMBoneReport.zip", size: "631KB" }],
+    version: "1.6.1",
+    files: [{ label: "הורדה (ZIP)", url: REL + "DICOMBoneReport.zip", size: "630KB" }],
     open: "https://duduyag.github.io/apps/bone-report/",
     steps: [
       "מורידים ופורסים את ה-ZIP.",
@@ -119,7 +119,7 @@ const APPS = [
   {
     id: "bone-report-phone", cat: "phone", icon: "🦴", name: "Bone Report לטלפון",
     desc: "תכנון שתלים על דוח CT (PDF או תמונה) מהטלפון: הנחת שתלים, הטיה, סרגל ושיתוף בוואטסאפ. הקבצים נשארים במכשיר.",
-    version: "1.6.0",
+    version: "1.6.1",
     open: "https://duduyag.github.io/apps/bone-report/",
     steps: [
       "אייפון: פותחים ב-Safari, ואז שיתוף ⬆️ ← \"הוסף למסך הבית\".",
