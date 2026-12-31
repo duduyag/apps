@@ -2862,11 +2862,13 @@ const IMGREP = (() => {
   }
   // ---- S = distance between slices: the printed "S:2mm" text -> {value: score}
   const SVALS = [0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 1, 1.2, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5];
-  function spacingText(P, tiles) {
+  const isPink = (r, g, b) => r > 165 && g > 70 && g < r * 0.78 && Math.abs(g - b) < 40;
+  function spacingText(P, tiles) { return spacingIn(P, tiles, isY) || spacingIn(P, tiles, isPink); }
+  function spacingIn(P, tiles, isC) {
     const ev = {}; let seen = 0;
     for (const t of tiles) {
       const x0 = Math.max(0, t.x - 8), y0 = Math.round(t.y + t.h * 0.7), w = Math.round(t.w * 0.55), h = Math.min(P.H - y0 - 1, Math.round(t.h * 0.3) + 6); if (h < 20) continue;
-      const m = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0, j = ((y0 + y) * P.W + x0) * 4; x < w; x++, j += 4) m[y * w + x] = isY(P.data[j], P.data[j + 1], P.data[j + 2]) ? 1 : 0;
+      const m = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0, j = ((y0 + y) * P.W + x0) * 4; x < w; x++, j += 4) m[y * w + x] = isC(P.data[j], P.data[j + 1], P.data[j + 2]) ? 1 : 0;
       const bl = maskComps(m, w, h).filter(b => b.a >= 6 && b.h < P.W * 0.02), big = bl.filter(b => b.h > P.W * 0.0055);
       for (const f of big) {        // f = first letter of a text line
         if (big.some(b => b !== f && b.x < f.x && f.x - (b.x + b.w) < f.h * 2 && Math.abs(b.y + b.h - f.y - f.h) < f.h * 0.35)) continue;
@@ -2921,7 +2923,7 @@ const IMGREP = (() => {
     let cl = fillGaps1(YM, W, H, 16, false); { const v = fillGaps1(YM, W, H, 16, true); for (let i = 0; i < N; i++) cl[i] |= v[i]; } cl = fillGaps1(cl, W, H, 16, false);
     for (let y = 0; y < H; y++) { let run = 0; for (let x = 0; x <= W; x++) { if (x < W && cl[y * W + x]) run++; else { if (run && run < 24) for (let k = x - run; k < x; k++) cl[y * W + k] = 0; run = 0; } } }
     const edge = b => { const row = y => { let n = 0; for (let x = b.x + 2; x < b.x + b.w - 2; x++) n += YM[y * W + x]; return n / (b.w - 4); }; let t = 0, u = 0; for (let k = 0; k < 7; k++) { t = Math.max(t, row(b.y + k)); u = Math.max(u, row(b.y + b.h - 1 - k)); } return Math.max(t, u); };
-    const boxes = maskComps(cl, W, H).filter(b => b.w > W * 0.011 && b.w < W * 0.05 && b.h > W * 0.012 && b.h < W * 0.04 && b.w < 1.9 * b.h && b.h < 1.9 * b.w && b.a > 0.75 * b.w * b.h && edge(b) > 0.72);
+    const boxes = P.light || maskComps(cl, W, H).filter(b => b.w > W * 0.011 && b.w < W * 0.05 && b.h > W * 0.012 && b.h < W * 0.04 && b.w < 1.9 * b.h && b.h < 1.9 * b.w && b.a > 0.75 * b.w * b.h && edge(b) > 0.72);
     const lineOf = b => vl.find(l => l.x > b.x - b.w * 0.1 && l.x < b.x + b.w * 1.1 && l.y1 > b.y - 30 && l.y0 < b.y - W * 0.06);
     const pboxes = boxes.filter(lineOf), tb = boxes.filter(b => !lineOf(b));
     // 3) the grid of slices: the pitch and phase that explain most boxes
@@ -2965,7 +2967,7 @@ const IMGREP = (() => {
     } else if (!vl.length) out.notes.push("No slices were found on this page.");
     // 5) panorama: its numbered lines, above the slices
     const topT = out.tiles.length ? out.tiles[0].y : H; let pl = vl.filter(l => l.y1 < topT + 6 && l.y0 < topT - W * 0.08);
-    if (pl.length) { const str = Math.max(...pl.map(l => l.str)), len = median(pl.map(l => l.len).sort((a, b) => b - a).slice(0, 3)); pl = pl.filter(l => l.str > 0.6 * str && l.len > 0.7 * len).sort((a, b) => a.x - b.x); }
+    if (pl.length) { const str = Math.max(...pl.map(l => l.str)), len = median(pl.map(l => l.len).sort((a, b) => b - a).slice(0, 3)); pl = pl.filter(l => l.str > (P.light ? 0.3 : 0.6) * str && l.len > 0.7 * len).sort((a, b) => a.x - b.x); }
     if (!pl.length && out.tiles.length) {     // lines too faint: use the number boxes themselves
       const ob = boxes.filter(b => b.y < topT - W * 0.03 && b.y > W * 0.08), row = ob.length ? median(ob.map(b => b.y)) : 0, q = ob.filter(b => Math.abs(b.y - row) < 10).sort((a, b) => a.x - b.x);
       if (q.length) { let y0 = row - 60; const dark = y => { let n = 0, k = 0; for (let x = (W * 0.3) | 0; x < W * 0.7; x += 4) { k++; if (lum(x, y) < 30) n++; } return n > 0.97 * k; }; while (y0 > 4 && !(dark(y0) && dark(y0 - 2) && dark(y0 - 4))) y0--;
@@ -2986,14 +2988,27 @@ const IMGREP = (() => {
       const gap = pl.length > 1 ? Math.min(...pl.slice(1).map((l, i) => l.x - pl[i].x)) : null, kk = pl.map(l => gap ? Math.round((l.x - pl[0].x) / gap) : 0);
       const sA = out.tiles.length ? out.tiles[0].slice : null, sB = out.tiles.length ? out.tiles[out.tiles.length - 1].slice : null;
       // numbers of the lines for a given distance between slices S: the gap fixes the step, the printed digits fix the start
+      // light numbers under the panorama (NNT): a number at every 2nd line or so, a line at every 2nd slice or so.
+      // The printed numbers place the slices, all lines together refine the position, and the spacing S must agree.
+      let lab = null;
+      if (P.light) {
+        const rowB = P.light.filter(b => b.y < topT - W * 0.03 && b.y > W * 0.05), ry = rowB.length ? median(rowB.map(b => b.y)) : 0, q = rowB.filter(b => Math.abs(b.y - ry) < 12).map(b => ({ b, x: b.x + b.w / 2, d: boxNumber(P, b) })).sort((a, b) => a.x - b.x);
+        if (q.length >= 3) {
+          let gr = null; for (const a of q) for (const b of q) for (let n = 1; n <= 3; n++) { const p = (b.x - a.x) / n; if (p < W * 0.012) continue; const k = q.map(e => Math.round((e.x - q[0].x) / p)), f = linfit(q.map((e, i) => [k[i], e.x])); if (!(f.b > 0)) continue; const r = median(q.map((e, i) => Math.abs(e.x - f.a - f.b * k[i]))), sc = q.filter((e, i) => Math.abs(e.x - f.a - f.b * k[i]) < Math.max(6, f.b * 0.12)).length - r / f.b + f.b / W; if (new Set(k).size === k.length && (!gr || sc > gr.sc)) gr = { sc, k, p: f.b }; }
+          if (gr) { const c = []; for (let m = 1; m <= 20; m++) for (let n0 = 0; n0 <= 300; n0++) { let x = 0; q.forEach((e, i) => { x += fitNumber(e.d, n0 + gr.k[i] * m); }); c.push({ m, n0, x: x / q.length }); } c.sort((a, b) => b.x - a.x);
+            const w = c[0], b0 = gr.p / w.m, num = q.map((e, i) => w.n0 + gr.k[i] * w.m), hit = []; q.forEach((e, i) => { const l = vl.filter(l => l.x > e.b.x - e.b.w * 0.15 && l.x < e.b.x + e.b.w * 1.15 && l.y0 < ry - W * 0.05 && l.y1 > ry - W * 0.09).sort((u, v) => Math.abs(u.x - e.x) - Math.abs(v.x - e.x))[0]; if (l) hit.push(l.x - b0 * num[i]); });
+            let a = hit.length >= 3 ? median(hit) : median(q.map((e, i) => e.b.x + e.b.w * 0.32 - b0 * num[i])), b = b0, pts = [];
+            for (let r = 0; r < 3; r++) { pts = vl.filter(l => l.y0 < ry - W * 0.05 && l.y1 > ry - W * 0.09 && l.y1 < topT).map(l => [Math.round((l.x - a) / b), l.x]).filter(([s, x]) => s >= num[0] - w.m && s <= num[num.length - 1] + w.m && Math.abs(x - a - b * s) < 0.22 * b); if (pts.length < 4) break; const f = linfit(pts); if (Math.abs(f.b / b0 - 1) > 0.03) break; a = f.a; b = f.b; }
+            const off = median(q.map((e, i) => Math.abs(e.x - a - b * num[i]))) / (w.m * b); lab = { a, b, step: w.m, lines: num.map(n => [n, a + b * n]), score: w.x, sure: w.x > 0.5 && w.x - c[1].x > 0.08 && hit.length >= 3 && pts.length >= 4 && off < 0.35 }; } } }
       const forS = S => {
+        if (lab) return { ...lab, bad: Math.abs(lab.b / (pxm * S) - 1) > 0.06, sure: lab.sure && Math.abs(lab.b / (pxm * S) - 1) < 0.06 };
         let step = gap ? gap / (pxm * S) : 10, bad = 0; if (gap) { const q = Math.max(1, Math.round(step)), r = [5, 10, 20, 25, 30, 40, 50].reduce((a, b) => Math.abs(b - q) < Math.abs(a - q) ? b : a); bad = Math.abs(step / r - 1); step = r; }
         let best = null; for (let n0 = 0; n0 <= 300; n0 += step % 10 ? 5 : 10) { let x = 0; dd.forEach((d, i) => { x += fitAny(d, n0 + kk[i] * step); }); x /= pl.length;
           if (sA != null) { const lo = n0, hi = n0 + kk[kk.length - 1] * step; x -= 0.01 * Math.max(0, lo - sB - 12, sA - hi - 12); } if (!best || x > best.x) best = { n0, x }; }
         const pts = pl.map((l, i) => [best.n0 + kk[i] * step, l.x]), f = gap ? linfit(pts) : { b: pxm * S, a: pts[0][1] - pxm * S * pts[0][0] };
         return { a: f.a, b: f.b, lines: pts, step, score: best.x, bad: bad > 0.06, sure: best.x > 0.45 && bad <= 0.06 };
       };
-      const one = forS(1); out.pano = { ...one, single: !gap, y0: yT, y1: yB, pxMm: pxm, zTop: rx ? rx.zAt(yT) : (yB - yT) / pxm, labels: rx ? rx.labs : [], forS };
+      const one = forS(1); out.pano = { ...one, single: !gap, y0: yT, y1: yB, pxMm: pxm, zTop: rx ? rx.zAt(yT) : (yB - yT) / pxm, labels: rx ? rx.labs : [], forS, numbered: !!(lab && lab.sure) };
       out.sDots = spacingDots(P, yT, yB, pl, pxm);
       if (!rx) out.notes.push("The panorama height scale was not read; heights on the panorama are approximate.");
       if (!out.tilePxMm && out.tiles.length && rx) { out.tilePxMm = rx.px; out.scaleFrom = "panorama ruler"; }
@@ -3097,12 +3112,12 @@ const IMGREP = (() => {
     if (g.length) { const m = Math.min(...g), q = linfit([[0, 0], ...grid.ys.map(y => [Math.round((y - grid.ys[0]) / m), y - grid.ys[0]])]); grid.py = q.b; } grid.right = right; grid.bmax = Math.max(...grid.al.map(b => b.w)); return grid;
   }
   function lattice(tb, W) { const l = lattice1(tb.map(b => ({ ...b })), W, false), r = lattice1(tb.map(b => ({ ...b })), W, true); return !l ? r : !r ? l : r.s > l.s + 0.5 ? r : l; }
-  function coloredBoxes(P, u, y0) {
+  function coloredBoxes(P, u, y0, tall = 2.2) {
     const W = P.W, H = P.H, D = P.data, m = new Uint8Array(W * H);
     for (let y = y0; y < H; y++) for (let x = 0, i = y * W, j = i * 4; x < W; x++, i++, j += 4) { const v = D[j] * u[0] + D[j + 1] * u[1] + D[j + 2] * u[2], mn = Math.min(D[j], D[j + 1], D[j + 2]), mx = Math.max(D[j], D[j + 1], D[j + 2]); if (v > 38 && mx - mn > 0.45 * mx) m[i] = 1; }
     let c = fillGaps1(m, W, H, 18, false); { const v = fillGaps1(m, W, H, 18, true); for (let i = 0; i < c.length; i++) c[i] |= v[i]; } c = fillGaps1(c, W, H, 14, false);
     for (let y = y0; y < H; y++) { let run = 0; for (let x = 0; x <= W; x++) { if (x < W && c[y * W + x]) run++; else { if (run && run < 24) for (let k = x - run; k < x; k++) c[y * W + k] = 0; run = 0; } } }
-    return maskComps(c, W, H).filter(b => b.w > W * 0.011 && b.w < W * 0.05 && b.h > W * 0.012 && b.h < W * 0.045 && b.w < 2 * b.h && b.h < 2.2 * b.w && b.a > 0.66 * b.w * b.h);
+    return maskComps(c, W, H).filter(b => b.w > W * 0.011 && b.w < W * 0.05 && b.h > W * 0.012 && b.h < W * 0.045 && b.w < 2 * b.h && b.h < tall * b.w && b.a > 0.66 * b.w * b.h);
   }
   function lightNumber(P, x, y, w, h) {        // light digits on a darker coloured box
     x = Math.round(x) - 2; y = Math.round(y) - 2; w = Math.round(w) + 4; h = Math.round(h) + 4; if (x < 0) { w += x; x = 0; } if (y < 0) { h += y; y = 0; } w = Math.min(w, P.W - x); h = Math.min(h, P.H - y); if (w < 12 || h < 12) return null;
@@ -3165,15 +3180,26 @@ const IMGREP = (() => {
       for (let i = 0; i + 1 < c.n; i++) { const x = Math.round((c.X(i) + c.X(i + 1)) / 2 - 0.5); let r = 0; n++; for (let y = ya; y < yb; y++) { const j = (y * W + x) * 4; if (P.data[j] > 140 && P.data[j + 1] < 90 && P.data[j + 2] < 90) r++; } if (r >= 3) k++; } out.jawHint = k > 0.12 * n ? "mandible" : "maxilla"; }
     out.applyS(1); return out;
   }
+  // light numbers on boxes of another colour (NNT: white on blue): the boxes are repainted as black on yellow, the lines stay as they are
+  function reboxed(P) {
+    let best = null, bn = 5; for (const u of hues(P, 0, P.H, 60)) { if (u[2] < -0.6) continue;      // already yellow
+      const bx = coloredBoxes(P, u, 0, 2.8).filter(b => { let n = 0, k = 0; for (let y = b.y; y < b.y + b.h; y += 2) for (let x = b.x; x < b.x + b.w; x += 2) { const q = pix(P, x, y); n++; if (Math.min(q[0], q[1], q[2]) > 170) k++; } return k > 0.08 * n && k < 0.6 * n; }); if (bx.length > bn) { bn = bx.length; best = { u, bx }; } }
+    if (!best) return null; const D = new Uint8ClampedArray(P.data), W = P.W;
+    for (const b of best.bx) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { const j = (y * W + x) * 4, v = Math.max(0, Math.min(1, (Math.min(D[j], D[j + 1], D[j + 2]) - 30) / 200)), k = 245 * (1 - v); D[j] = D[j + 1] = k; D[j + 2] = 30 * (1 - v); }
+    return analyse({ ...P, data: D, light: best.bx });
+  }
   // a CTdent-like page in another colour: turn its main colour into yellow and read it the usual way
   function recolored(P) {
     let best = null; for (const u of hues(P, 0, P.H, 60).slice(0, 4)) { const D = new Uint8ClampedArray(P.data); let n = 0; for (let j = 0; j < D.length; j += 4) { const v = D[j] * u[0] + D[j + 1] * u[1] + D[j + 2] * u[2]; if (v > 45) { const mx = Math.max(D[j], D[j + 1], D[j + 2]), q = Math.min(1, v / 75); D[j] = D[j + 1] = Math.max(mx, 150 + 100 * q); D[j + 2] = Math.min(D[j + 2], 90 - 60 * q); n++; } }
       if (n < 3000) continue; const a = analyse({ ...P, data: D }); if (!best || quality(a) > quality(best)) best = a; } return best;
   }
-  const quality = a => { if (!a) return -1; const q = a.tiles.length ? parseInt(a.tileOcrAgree) / a.tiles.length : 0; return (a.tiles.length >= 3 ? 1 : 0) + q + (a.pano ? 0.5 + (a.pano.sure ? 0.8 : 0) : 0); };
+  const quality = a => { if (!a) return -1; const q = a.tiles.length ? parseInt(a.tileOcrAgree) / a.tiles.length : 0; return (a.tiles.length >= 3 ? 1 : 0) + q + (a.pano ? 0.5 + (a.pano.sure || a.pano.numbered ? 0.8 : 0) : 0); };
   function readPage(P) {
     let a = analyse(P); if (quality(a) > 2.8) return a;
-    const t = analyseTicks(P); if (quality(t) > quality(a) + 0.2) a = t; if (quality(a) >= 1.5) return a;
+    // both readers look at the page; fine tick marks win unless the numbers on coloured boxes explain the panorama for certain
+    const t = analyseTicks(P), x = reboxed(P), sure = q => !!(q && q.pano && (q.pano.sure || q.pano.numbered)), qt = quality(t), qx = quality(x);
+    const best = qt > 2.3 && !(sure(x) && !sure(t)) && !(x && x.tiles.length > t.tiles.length && parseInt(x.tileOcrAgree) > parseInt(t.tileOcrAgree)) ? t : qx > qt ? x : t;
+    if (quality(best) > quality(a) + 0.2) a = best; if (quality(a) >= 1.5) return a;
     const r = recolored(P); return quality(r) > quality(a) + 0.3 ? r : a;
   }
   // printed measurements: every yellow / cyan line in a tile with the number printed in the same colour -> [px length, mm]
@@ -3596,7 +3622,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const deg = Math.PI / 180;
 
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.5.1";
 const APP = {
   S: null, tool: null, spaceDown: false, showMeas: true, showRulers: true, showImplants: true, showNerve: true, step: "open",
   win: { level: 0, width: 0.85 }, _dirty: false,
