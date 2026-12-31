@@ -203,6 +203,7 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <div class="row"><button id="imgLines" title="If the panorama numbers were not read: click two numbered lines">Set panorama lines…</button></div>
       <label class="hint"><input type="checkbox" id="imgShowCal" checked> show detected slices and lines</label>
       <h3>Export</h3>
+      <label class="hint"><input type="checkbox" id="imgNear" checked> only the slices around the implants (3 before, 3 after)</label>
       <div class="row"><button id="imgPdf"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF</button><button id="imgJpg"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>JPG</button><button id="imgAll"><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>Both</button></div>
       <button onclick="goStep('open')">← Back to start</button>
     </div>
@@ -323,6 +324,7 @@ body.phone.wide #step-image .side { left:auto; top:4px; width:min(360px,70%) !im
       <label class="hint"><input type="checkbox" id="incImpl" checked> include implants</label>
       <label class="hint"><input type="checkbox" id="incNerve" checked> include the mandibular nerve</label>
       <label class="hint" title="iRYS / CTdent do not mirror the slices: on the patient's left side lingual is on the left and buccal on the right"><input type="checkbox" id="incSides" checked> slice sides as in iRYS (B on the right for the patient's left side)</label>
+      <label class="hint"><input type="checkbox" id="incNear" checked> only the slices around the implants (3 before, 3 after)</label>
       <label class="hint"><input type="checkbox" id="incTable" checked> add a summary table page</label>
       <button id="makeDefault" class="primary big"><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Export</button>
       <div class="row"><button id="makePdf"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF</button><button id="makeJpg"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>JPG</button><button id="makeAll"><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>All formats</button></div>
@@ -2169,8 +2171,8 @@ const PDFREP = (() => {
       ctx.strokeStyle = WHT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox + w - 12, y); ctx.lineTo(ox + w, y); ctx.stroke(); }
     const ds = GEO.arch().ds || 1, sx = smm => ox + (smm / pano.step) * sc;
     // iRYS style: a short dotted mark at every slice of the report, long numbered lines every 10 mm
-    if (opts.ticks) { const [a, b] = opts.ticks; ctx.strokeStyle = "rgba(255,230,0,0.55)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 10]);
-      for (let s = a; s <= b; s++) { const x = sx(s * ds); ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + h); ctx.stroke(); } ctx.setLineDash([]); }
+    if (opts.ticks) { ctx.strokeStyle = "rgba(255,230,0,0.55)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 10]);
+      for (const s of opts.ticks) { const x = sx(s * ds); ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + h); ctx.stroke(); } ctx.setLineDash([]); }
     for (const s of lines || []) { const x = sx(s * ds);
       ctx.strokeStyle = YEL; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + h + 6); ctx.stroke();
       ctx.fillStyle = YEL; ctx.fillRect(x - 26, oy + h + 6, 52, 46); ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.strokeRect(x - 26, oy + h + 6, 52, 46);
@@ -2257,36 +2259,33 @@ const PDFREP = (() => {
     const pzb = jaw === "mandible" ? zb : zb - 4, pzt = jaw === "mandible" ? zt + 4 : zt;
     progress && progress("Panorama…"); await tick();
     const pano = VOL.panorama(V, A, pzb, pzt, 0.25, panoT());
-    const [a, b] = rangeOf(); const show = []; for (let s = a; s <= b; s++) show.push(s);
+    const [a, b] = rangeOf(); let show = []; for (let s = a; s <= b; s++) show.push(s);
+    const homes = opts.implants && opts.near ? IMPL.ordered().map(im => IMPL.angles(im).s) : []; if (homes.length) { const all = Array.from({ length: A.C.length }, (_, s) => s); show = PLAN.around(homes, all); }
     const E = lineEvery(), lines = []; for (let s = Math.ceil(a / E) * E; s <= b; s += E) lines.push(s);
     const chunks = []; for (let i = 0; i < show.length; i += 18) chunks.push(show.slice(i, i + 18));
     const pages = [];
     const gx = 40 * F, gy = 352 * F, tw = 97 * F - 3, th = tw * VOL.TILE_H / VOL.TILE_W;   // same mm scale across and down
     for (let pi = 0; pi < chunks.length; pi++) {
       progress && progress(`Page ${pi + 1} of ${chunks.length}…`); await tick();
-      const { cv, ctx } = newPage(); header(ctx, info, st, logo); placePano(ctx, pano, lines, { ...opts, ticks: [chunks[pi][0], chunks[pi][chunks[pi].length - 1]] });
+      const { cv, ctx } = newPage(); header(ctx, info, st, logo); placePano(ctx, pano, lines, { ...opts, ticks: chunks[pi] });
       text(ctx, `T: ${panoT()}mm`, 8, 262 * F, "bold 34px Arial", YEL);
       chunks[pi].forEach((s, k) => { const r = Math.floor(k / 6), c = k % 6, labels = [];
         if (k === 0) labels.push(["B", "bl"]); if (k === 5) labels.push(["L", "br"]); if (k === 12) labels.push(["", "ts"]);
-        drawTile(ctx, gx + c * (tw + 3), gy + r * (th + 3), tw, th, s, opts, labels); });
+        drawTile(ctx, gx + c * (tw + 3), gy + r * (th + 3), tw, th, s, opts, labels);
+        if (homes.includes(s)) { ctx.lineWidth = 6; ctx.strokeStyle = "#9fd8ff"; ctx.strokeRect(gx + c * (tw + 3) + 3, gy + r * (th + 3) + 3, tw - 6, th - 6); } });
+      if (homes.length) text(ctx, `Shown: implant slices (blue frame) with ${PLAN.NEAR} before and ${PLAN.NEAR} after`, gx, 905 * F, "30px Arial", WHT);
       footer(ctx, pi + 1, chunks.length); pages.push(cv);
     }
-    if (opts.table) {
-      const { cv, ctx } = newPage(); header(ctx, info, st, logo);
-      text(ctx, (jaw === "mandible" ? "Mandible" : "Maxilla") + " — bone height per measured slice", 120, 300, "bold 60px Arial", WHT);
-      const ms = measuredSet().filter(s => heightOf(APP.cur().pts[s]) != null);
-      const colW = 560, rowH = 62; let x = 120, y = 420;
+    const measured = measuredSet().filter(s => heightOf(APP.cur().pts[s]) != null && (!homes.length || show.includes(s)));
+    if (opts.table && measured.length) {
+      const { cv, ctx } = newPage(); header(ctx, info, st, logo); placePano(ctx, pano, lines, opts);
+      text(ctx, (jaw === "mandible" ? "Mandible" : "Maxilla") + " — bone height per measured slice", 120, 1080, "bold 60px Arial", WHT);
+      const ms = measured;
+      const colW = 560, rowH = 62; let x = 120, y = 1200;
       text(ctx, "Slice", x, y, "bold 44px Arial", YEL); text(ctx, "Height", x + 150, y, "bold 44px Arial", YEL); text(ctx, "Width", x + 330, y, "bold 44px Arial", CYA); y += rowH;
-      for (const s of ms) { if (y > PH - 420) { x += colW; y = 420 + rowH; if (x > PW - colW) break; }
+      for (const s of ms) { if (y > PH - 420) { x += colW; y = 1200 + rowH; if (x > PW - colW) break; }
         const pp = APP.cur().pts[s]; ensureWidth(s, pp); const wv = widthOf(pp);
         text(ctx, String(s), x, y, "44px Arial", WHT); text(ctx, heightLabel(pp), x + 150, y, "44px Arial", WHT); if (wv != null) text(ctx, wv.toFixed(1), x + 330, y, "44px Arial", CYA); y += rowH; }
-      const imps = APP.cur().implants || [];
-      if (imps.length && opts.implants) {
-        let yy = Math.max(y + 60, 420); if (x > 120) yy = PH - 330 - 70 * (imps.length + 1);
-        text(ctx, "Planned implants", 1300, 420, "bold 44px Arial", "#9fd8ff");
-        IMPL.ordered().forEach((im, i) => { const g = IMPL.angles(im);
-          text(ctx, `#${IMPL.numOf(im)}  Ø${IMPL.fmtD(im.d)} × ${im.L} mm  ·  slice ${g.s}  ·  tilt B-L ${g.bl.toFixed(0)}°  M-D ${g.md.toFixed(0)}°`, 1300, 420 + 62 * (i + 1), "38px Arial", WHT); });
-      }
       const note = (jaw === "mandible" ? `Height: crest to ${APP.cur().cMargin ? APP.cur().cMargin + " mm above " : ""}the top of the mandibular canal.  * = to the lower border (no canal).` : "Height: crest to sinus / nasal floor.  ≥ = scan ends before the floor (minimum value).")
         + `  Width: across the ridge ${APP.cur().wDepth} mm below the crest.  T ${sliceT()} mm, S ${GEO.arch().ds} mm.`;
       { ctx.font = "38px Arial"; const ln = [""]; for (const wd of note.split(" ")) { const tr = ln[ln.length - 1] + wd + " "; if (ctx.measureText(tr).width > PW - 240 && ln[ln.length - 1]) ln.push(wd + " "); else ln[ln.length - 1] = tr; } ln.forEach((q, i) => text(ctx, q, 120, PH - 330 - 56 * (ln.length - 1 - i), "38px Arial", WHT)); } text(ctx, "Measurement tolerance about ±1 mm. Verify every value before clinical use.", 120, PH - 270, "38px Arial", WHT);
@@ -2356,7 +2355,9 @@ const PLAN = (() => {
       put(`DICOM Bone Report ${o.version}${parts.length > 1 ? `, plan page ${pi + 1} of ${parts.length}` : ""}`, W - M, H - M + 44, "30px Arial", SOFT, "right"); out.push(c); });
     return out;
   }
-  return { pages, sizeText, numText, axisLines };
+  // slices to print: every implant slice with NEAR slices before and after it, each slice once, in order
+  const NEAR = 3, around = (homes, all) => all.filter(s => homes.some(h => Math.abs(s - h) <= NEAR));
+  return { around, NEAR, pages, sizeText, numText, axisLines };
 })();
 
 // ---------------------------------------------------------------------------
@@ -3546,6 +3547,18 @@ const IMGREP = (() => {
   function goImage() { APP.mode = "image"; document.body.classList.add("image"); $$(".step").forEach(s => s.style.display = s.id === "step-image" ? "flex" : "none"); $$(".stepbtn").forEach(b => b.classList.remove("on")); $("#jawBadge").textContent = "Report image"; setTimeout(() => { fit(); draw(); }, 0); }
 
   // ------------------------------------------------------------------ export
+  // report pages with only the slices around the implants, at the original print scale, and the panorama on top of every page
+  function nearPages(gr, drawn) {
+    if (!gr.pages.length) return null; const keep = st.cur; st.cur = st.pages.indexOf(gr.pages[0]); const list = ordered(); st.cur = keep; if (!list.length) return null;
+    const homes = list.map(im => Math.round(im.s)), all = gr.pages.flatMap(p => p.tiles.map(t => ({ p, t }))).filter((e, i, a) => a.findIndex(q => q.t.slice === e.t.slice) === i).sort((a, b) => a.t.slice - b.t.slice), want = new Set(PLAN.around(homes, all.map(e => e.t.slice))), tl = all.filter(e => want.has(e.t.slice)); if (!tl.length) return null;
+    const pp = gr.pages.find(p => p.pano && !p.pano.copied) || gr.pages.find(p => p.pano), W = 2480, H = 3508, G = 5, tw = Math.max(...tl.map(e => e.t.w)), th = Math.max(...tl.map(e => e.t.h)), top = pp ? Math.round(Math.min(Math.max(pp.pano.y1 + pp.W * 0.045, pp.pano.y1), pp.tiles.length ? Math.max(pp.pano.y1, pp.tiles[0].y - 8) : 1e9, pp.H)) : 40;
+    if (pp && pp.pano.b < 0) tl.reverse();
+    const cols = Math.max(1, Math.floor((W - 40 + G) / (tw + G))), rows = Math.max(1, Math.floor((H - top - 40 - 90 + G) / (th + G))), per = cols * rows, n = Math.ceil(tl.length / per), x0 = Math.round((W - cols * (tw + G) + G) / 2), out = [];
+    for (let k = 0; k < n; k++) { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, W, H); if (pp) g.drawImage(drawn(st.pages.indexOf(pp)), 0, 0, pp.W, top, 0, 0, pp.W, top);
+      tl.slice(k * per, (k + 1) * per).forEach(({ p, t }, i) => { const x = x0 + (i % cols) * (tw + G), y = top + 40 + Math.floor(i / cols) * (th + G); g.drawImage(drawn(st.pages.indexOf(p)), t.x, t.y, t.w, t.h, x, y, t.w, t.h); if (homes.includes(t.slice)) { g.lineWidth = 6; g.strokeStyle = "#9fd8ff"; g.strokeRect(x + 3, y + 3, t.w - 6, t.h - 6); } });
+      g.fillStyle = "#fff"; g.font = "32px Arial"; g.textAlign = "left"; g.fillText(`Slices ${gr.S} mm apart. Shown: implant slices (blue frame) with ${PLAN.NEAR} before and ${PLAN.NEAR} after.`, x0, H - 40); g.textAlign = "right"; g.fillText(`DICOM Bone Report ${APP_VERSION}, page ${k + 1} of ${n}`, W - x0, H - 40); out.push(c); }
+    return out;
+  }
   // last page(s) of the export: panorama, one slice per implant, list
   function planPages(gr) {
     const keep = st.cur, at = p => { st.cur = st.pages.indexOf(p); }; if (!gr.pages.length) return []; at(gr.pages[0]); const list = ordered(); if (!list.length) return [];
@@ -3561,6 +3574,8 @@ const IMGREP = (() => {
       const outs = [];
       const keep = st.cur, sel = st.sel; st.sel = null;
       for (let i = 0; i < st.pages.length; i++) { const p = st.pages[i]; st.cur = i; const c = document.createElement("canvas"); c.width = p.W; c.height = p.H; const g = c.getContext("2d"); g.drawImage(p.cv, 0, 0); overlay(g, p, 1, false); outs.push(c); }
+      if ($("#imgNear").checked) for (const gr of st.groups) { const idx = gr.pages.map(p => st.pages.indexOf(p)), f = nearPages(gr, i => outs[i]); if (f) { for (const i of idx) outs[i].skip = true; outs.push(...f); } }
+      for (let i = outs.length - 1; i >= 0; i--) if (outs[i].skip) outs.splice(i, 1);
       for (const gr of st.groups) outs.push(...planPages(gr));
       st.cur = keep; st.sel = sel;
       const base = (st.name || "report") + "_implants";
@@ -3626,7 +3641,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const deg = Math.PI / 180;
 
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.7.0";
 const APP = {
   S: null, tool: null, spaceDown: false, showMeas: true, showRulers: true, showImplants: true, showNerve: true, step: "open",
   win: { level: 0, width: 0.85 }, _dirty: false,
@@ -4286,7 +4301,7 @@ const REPORT = {
     if (unrev && !confirm(`${unrev} lines were placed automatically or moved and are still marked "review". Export anyway?`)) return;
     busy(true, "Preparing pages…");
     try {
-      const opts = { meas: $("#incMeas").checked, rulers: $("#incRulers").checked, table: $("#incTable").checked,
+      const opts = { meas: $("#incMeas").checked, rulers: $("#incRulers").checked, table: $("#incTable").checked, near: $("#incNear").checked,
         implants: $("#incImpl").checked, nerve: $("#incNerve").checked, sides: $("#incSides").checked };
       const pages = await PDFREP.pages(opts, m => { $("#busyMsg").textContent = m; });
       const i = APP.S.info, base = `${(i.name || "patient").replace(/[^\w\u0590-\u05FF -]/g, "").trim().replace(/\s+/g, "_")}_${APP.S.jaw}_bone`;
