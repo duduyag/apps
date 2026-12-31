@@ -2229,7 +2229,7 @@ const PDFREP = (() => {
     if (opts.nerve) NERVE.drawPanoWith(ctx, (smm, z) => [sx(smm), oy + (pano.zt - z) * pxmm], 5);
     // implants on the panorama
     if (opts.implants) for (const im of APP.cur().implants || [])
-      IMPL.draw(ctx, im, X => { const r = IMPL.toPano(X); return [sx(r.s), oy + (pano.zt - r.z) * pxmm]; }, pxmm, { lw: 3 });
+      IMPL.draw(ctx, im, X => { const r = IMPL.toPano(X); return [sx(r.s), oy + (pano.zt - r.z) * pxmm]; }, pxmm, { lw: 3, size: true, num: opts.nums ? IMPL.numOf(im) : 0 });
     // rulers drawn on the panorama
     if (opts.rulers) for (const r of APP.cur().rulers.filter(r => r.ctx === "pano")) {
       const P = q => [sx(q[0]), oy + (pano.zt - q[1]) * pxmm];
@@ -2285,8 +2285,8 @@ const PDFREP = (() => {
       num(heightLabel(p), bp.Y, "bold 64px Arial", YEL);
       if (p.wa && p.wb) num(widthOf(p).toFixed(1), bp.Y + 70, "bold 58px Arial", CYA);
     }
-    if (opts.implants) for (const im of APP.cur().implants || []) if (IMPL.visibleOnSlice(im, s))
-      IMPL.draw(ctx, im, X => { const r = IMPL.toSlice(s, X); return P([r.u, r.z]); }, sx, { lw: 3 });
+    if (opts.implants) for (const im of APP.cur().implants || []) if (opts.only ? im === opts.only : IMPL.visibleOnSlice(im, s))
+      IMPL.draw(ctx, im, X => { const r = IMPL.toSlice(s, X); return P([r.u, r.z]); }, sx, { lw: opts.only ? 4 : 3, axis: !!opts.only });
     if (opts.rulers) for (const r of APP.cur().rulers.filter(r => r.ctx === "tile:" + s)) drawRuler(ctx, P(r.a), P(r.b), RULER.fmt(RULER.len(r), r.ctx), 3, 34, [x0, y0, x0 + w - 60, y0 + h]);
     ctx.fillStyle = YEL; ctx.fillRect(x0, y0, 64, 58); text(ctx, String(s), x0 + 32, y0 + 30, "bold 40px Arial", "#000078", "center", "middle");
     for (const [lab0, pos] of labels) { const lab = flip ? ({ B: "L", L: "B" }[lab0] || lab0) : lab0;
@@ -2334,8 +2334,8 @@ const PDFREP = (() => {
       if (imps.length && opts.implants) {
         let yy = Math.max(y + 60, 420); if (x > 120) yy = PH - 330 - 70 * (imps.length + 1);
         text(ctx, "Planned implants", 1300, 420, "bold 44px Arial", "#9fd8ff");
-        imps.forEach((im, i) => { const g = IMPL.angles(im);
-          text(ctx, `#${im.id}  Ø${IMPL.fmtD(im.d)} × ${im.L} mm  ·  slice ${g.s}  ·  tilt B-L ${g.bl.toFixed(0)}°  M-D ${g.md.toFixed(0)}°`, 1300, 420 + 62 * (i + 1), "38px Arial", WHT); });
+        IMPL.ordered().forEach((im, i) => { const g = IMPL.angles(im);
+          text(ctx, `#${IMPL.numOf(im)}  Ø${IMPL.fmtD(im.d)} × ${im.L} mm  ·  slice ${g.s}  ·  tilt B-L ${g.bl.toFixed(0)}°  M-D ${g.md.toFixed(0)}°`, 1300, 420 + 62 * (i + 1), "38px Arial", WHT); });
       }
       const note = (jaw === "mandible" ? `Height: crest to ${APP.cur().cMargin ? APP.cur().cMargin + " mm above " : ""}the top of the mandibular canal.  * = to the lower border (no canal).` : "Height: crest to sinus / nasal floor.  ≥ = scan ends before the floor (minimum value).")
         + `  Width: across the ridge ${APP.cur().wDepth} mm below the crest.  T ${sliceT()} mm, S ${GEO.arch().ds} mm.`;
@@ -2354,6 +2354,14 @@ const PDFREP = (() => {
       ctx.imageSmoothingQuality = "high"; ctx.drawImage(c3, x0, y0, cw, ch, bx0 + (bw - cw * sc) / 2, by0 + (bh - ch * sc) / 2, cw * sc, ch * sc);
       footer(ctx, 1, 1); pages.push(cv);
     }
+    const imps = opts.implants ? IMPL.ordered() : [];
+    if (imps.length) {
+      progress && progress("Implant plan…"); await tick(); const { cv, ctx } = newPage(); header(ctx, info, st, logo); placePano(ctx, pano, lines, { ...opts, rulers: false, nums: true });
+      const head = document.createElement("canvas"); head.width = PW; head.height = Math.round(255 * F); head.getContext("2d").drawImage(cv, 0, 0);
+      const items = imps.map((im, i) => { const g = IMPL.angles(im), flip = opts.sides && GEO.arch().N[g.s][0] > 0, bl = IMPL.toSlice(g.s, [im.P[0] + im.a[0], im.P[1] + im.a[1], im.P[2] + im.a[2]]).u - IMPL.toSlice(g.s, im.P).u;
+        return { n: i + 1, slice: g.s, im, bl: Math.abs(g.bl) * (bl * (flip ? -1 : 1) < 0 ? -1 : 1), md: g.md, aspect: VOL.TILE_H / VOL.TILE_W, tile: (c, x, y, w, h) => { drawTile(c, x, y, w, h, g.s, { ...opts, meas: false, rulers: false, only: im }, []); return true; } }; });
+      pages.push(...PLAN.pages({ head, items, sub: `${imps.length} implant${imps.length > 1 ? "s" : ""}, ${jaw === "mandible" ? "lower" : "upper"} jaw, slices ${GEO.arch().ds} mm apart`, version: version() }));
+    }
     return pages;
   }
   function toPdf(pages) {
@@ -2364,6 +2372,53 @@ const PDFREP = (() => {
   }
   const toJpg = cv => new Promise(r => cv.toBlob(r, "image/jpeg", 0.92));
   return { pages, toPdf, toJpg };
+})();
+
+// ---------------------------------------------------------------------------
+// Implant plan: the last page of every export (white, for printing).
+// Panorama on top, one enlarged slice per implant from left to right, and the list of implants.
+// ---------------------------------------------------------------------------
+"use strict";
+
+const PLAN = (() => {
+  const W = 2480, H = 3508, M = 100, PER = 8, INK = "#10213a", SOFT = "#4d6078";
+  const fmtDeg = v => `${Math.abs(v).toFixed(0)}°`;
+  const tilt = v => Math.abs(v) < 0.5 ? "0°" : `${fmtDeg(v)}, tip to the ${v > 0 ? "right" : "left"}`;
+  const size = im => `Ø${IMPL.fmtD(im.d)} × ${im.L} mm`;
+  // diameter x length along the body of an implant; p = platform, q = apex, w = width in px
+  function sizeText(g, p, q, w, im, k = 1) {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 8) return; const t = `${IMPL.fmtD(im.d)}×${im.L}`; let a = Math.atan2(q[1] - p[1], q[0] - p[0]); if (a > Math.PI / 2 - 0.02 || a < -Math.PI / 2 - 0.02) a += Math.PI; if (Math.abs(a) > Math.PI / 2 + 0.03) a -= Math.PI * Math.sign(a);
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 100px Arial"; const u = g.measureText(t).width / 100, fs = Math.max(Math.min(w * 0.72, L * 0.86 / u), Math.min(w * 0.5, 22 * k));
+    g.translate(p[0] + (q[0] - p[0]) * 0.46, p[1] + (q[1] - p[1]) * 0.46); g.rotate(a); g.font = `bold ${fs}px Arial`; g.lineJoin = "round"; g.lineWidth = fs * 0.24; g.strokeStyle = "rgba(4,14,30,0.9)"; g.strokeText(t, 0, 0); g.fillStyle = "#fff"; g.fillText(t, 0, 0); g.restore();
+  }
+  // number of an implant above its platform
+  function numText(g, p, q, n, fs) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = fs * 0.85, x = p[0] - (q[0] - p[0]) / L * d, y = p[1] - (q[1] - p[1]) / L * d; g.save(); g.font = `bold ${fs}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = fs * 0.28; g.strokeStyle = "#000"; g.strokeText(n, x, y); g.fillStyle = "#ffd21f"; g.fillText(n, x, y); g.restore(); }
+  // plumb line and long axis through the platform, to judge the tilt on a slice
+  function axisLines(g, p, q, lw) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], s = Math.sign(u[1]) || 1; g.save(); g.lineWidth = lw; g.strokeStyle = "rgba(255,255,255,0.75)"; g.setLineDash([lw * 5, lw * 4]); g.beginPath(); g.moveTo(p[0], p[1] - s * L * 0.3); g.lineTo(p[0], p[1] + s * L * 1.2); g.stroke(); g.setLineDash([]); g.strokeStyle = "#ffd21f"; g.beginPath(); g.moveTo(p[0] - u[0] * L * 0.3, p[1] - u[1] * L * 0.3); g.lineTo(p[0] + u[0] * L * 1.2, p[1] + u[1] * L * 1.2); g.stroke(); g.restore(); }
+
+  // o: { head: canvas | null, items: [{ n, slice, im: {d, L}, bl, md, aspect, tile(g, x, y, w, h) -> bool }], sub, version }
+  function pages(o) {
+    const out = [], parts = []; for (let i = 0; i < o.items.length; i += PER) parts.push(o.items.slice(i, i + PER));
+    parts.forEach((items, pi) => {
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high"; g.textBaseline = "alphabetic";
+      const put = (s, x, y, f, col = INK, al = "left") => { g.font = f; g.fillStyle = col; g.textAlign = al; g.fillText(s, x, y); };
+      let y = M; put("Implant plan", M, y + 62, "bold 76px Arial"); put(o.sub, W - M, y + 58, "40px Arial", SOFT, "right"); y += 100;
+      if (o.head) { const k = Math.min((W - 2 * M) / o.head.width, 1000 / o.head.height), w = o.head.width * k, h = o.head.height * k; g.drawImage(o.head, (W - w) / 2, y, w, h); y += h + 44; }
+      const rowH = 62, tableH = rowH * (items.length + 1) + 30, foot = 80, n = items.length, cols = n <= 3 || n === 5 || n === 6 ? 3 : 4, rows = Math.ceil(n / cols), gap = 36, cw = (W - 2 * M - gap * (cols - 1)) / cols, cap = 158, avail = H - M - foot - tableH - 30 - y;
+      const asp = Math.max(...items.map(i => i.aspect)), th = Math.min(cw * asp, avail / rows - cap - 24), tw = th / asp;
+      items.forEach((it, i) => { const x = M + (i % cols) * (cw + gap), yy = y + Math.floor(i / cols) * (th + cap + 24);
+        put(`${it.n}.  Slice ${it.slice}`, x, yy + 44, "bold 48px Arial"); put(size(it.im), x, yy + 94, "bold 40px Arial"); put(`Tilt B-L ${fmtDeg(it.bl)}, M-D ${fmtDeg(it.md)}`, x, yy + 138, "36px Arial", SOFT);
+        g.save(); g.beginPath(); g.rect(x, yy + cap, tw, th); g.clip(); g.fillStyle = "#000"; g.fillRect(x, yy + cap, tw, th); const ok = it.tile(g, x, yy + cap, tw, th); g.restore();
+        if (!ok) { g.fillStyle = "#e6eff4"; g.fillRect(x, yy + cap, tw, th); put("This slice is not on", x + tw / 2, yy + cap + th / 2 - 10, "36px Arial", SOFT, "center"); put("the opened pages", x + tw / 2, yy + cap + th / 2 + 36, "36px Arial", SOFT, "center"); } });
+      // list
+      let ty = H - M - foot - tableH + 10; const X = [M + 10, M + 170, M + 390, M + 700, M + 980, M + 1640], head = ["No.", "Slice", "Diameter", "Length", "Tilt on the slice (B-L)", "Tilt on the panorama (M-D)"];
+      g.fillStyle = "#e6eff4"; g.fillRect(M, ty, W - 2 * M, rowH); head.forEach((s, i) => put(s, X[i], ty + 43, "bold 38px Arial")); ty += rowH;
+      for (const it of items) { [String(it.n), String(it.slice), IMPL.fmtD(it.im.d) + " mm", it.im.L + " mm", tilt(it.bl), tilt(it.md)].forEach((s, i) => put(s, X[i], ty + 43, (i < 2 ? "bold " : "") + "38px Arial")); g.fillStyle = "#c3d2dc"; g.fillRect(M, ty + rowH - 2, W - 2 * M, 2); ty += rowH; }
+      put("Planning aid: verify the measurements before surgery. Numbered from left to right on the panorama; “tip” as seen in the pictures above.", M, H - M + 4, "30px Arial", SOFT);
+      put(`DICOM Bone Report ${o.version}${parts.length > 1 ? `, plan page ${pi + 1} of ${parts.length}` : ""}`, W - M, H - M + 44, "30px Arial", SOFT, "right"); out.push(c); });
+    return out;
+  }
+  return { pages, sizeText, numText, axisLines };
 })();
 
 // ---------------------------------------------------------------------------
@@ -2447,6 +2502,7 @@ const IMPL = (() => {
     if (opt.handles) {
       for (const [P, col] of [[p, "#ffffff"], [q, "#7CFC00"]]) { ctx.beginPath(); ctx.arc(P[0], P[1], 6, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5; ctx.stroke(); }
     }
+    if (opt.size) PLAN.sizeText(ctx, p, q, w, im, opt.k || 1); if (opt.num) PLAN.numText(ctx, p, q, opt.num, 44); if (opt.axis) PLAN.axisLines(ctx, p, q, 3);
     if (opt.label) {
       const fs = opt.fs || 13; ctx.font = `bold ${fs}px Arial`; const t = opt.label, tw = ctx.measureText(t).width;
       let lx = p[0] + w / 2 + 6; const ly = p[1] - 4;
@@ -2456,7 +2512,8 @@ const IMPL = (() => {
     }
     ctx.restore();
   }
-  const label = im => `#${im.id} Ø${fmtD(im.d)}×${im.L}`;
+  const ordered = () => [...list()].sort((a, b) => toPano(a.P).s - toPano(b.P).s || a.id - b.id), numOf = im => ordered().indexOf(im) + 1;      // numbered from left to right
+  const label = im => `#${numOf(im)} Ø${fmtD(im.d)}×${im.L}`;
 
   // ---------- view adapters
   const sliceMapper = (view, s) => X => { const r = toSlice(s, X); return view.toScreen(r.u, r.z); };
@@ -2467,7 +2524,7 @@ const IMPL = (() => {
   }
   function drawPano(ctx, view) {
     if (!APP.showImplants) return;
-    for (const im of list()) draw(ctx, im, panoMapper(view), view.pxPerMm(), { selected: im === sel, handles: im === sel });
+    for (const im of list()) draw(ctx, im, panoMapper(view), view.pxPerMm(), { size: true, k: 0.5, selected: im === sel, handles: im === sel });
   }
 
   // ---------- interaction (kind: "slice" | "pano")
@@ -2521,7 +2578,7 @@ const IMPL = (() => {
     const el = $("#tip"); if (!el) return;
     if (!im) { el.style.display = "none"; return; }
     const g = angles(im);
-    el.innerHTML = `<b>Implant #${im.id}</b><br>Ø ${fmtD(im.d)} × ${im.L} mm<br><span>slice ${g.s} · B-L ${g.bl.toFixed(0)}° · M-D ${g.md.toFixed(0)}°</span>`;
+    el.innerHTML = `<b>Implant #${numOf(im)}</b><br>Ø ${fmtD(im.d)} × ${im.L} mm<br><span>slice ${g.s} · B-L ${g.bl.toFixed(0)}° · M-D ${g.md.toFixed(0)}°</span>`;
     el.style.display = "block"; el.style.left = (e.clientX + 16) + "px"; el.style.top = (e.clientY + 14) + "px";
   }
 
@@ -2533,7 +2590,7 @@ const IMPL = (() => {
     if (m && m.base && m.crest) { const B = VOL.tileTo3D(GEO.arch(), s, m.base[0], m.base[1]), C = VOL.tileTo3D(GEO.arch(), s, m.crest[0], m.crest[1]); a = norm(sub(B, C)); }
     const im = { id: nextFreeId(), d, L, P, a }; list().push(im); sel = im;
     setTool(null); APP.dirty(); panel(); redrawAll();
-    APP.status(`Implant #${im.id} Ø${fmtD(d)}×${L} placed. Drag the body to move it; drag the green apex point to tilt it (bucco-lingual here, mesio-distal on the panorama).`);
+    APP.status(`Implant #${numOf(im)} Ø${fmtD(d)}×${L} placed. Drag the body to move it; drag the green apex point to tilt it (bucco-lingual here, mesio-distal on the panorama).`);
   }
   function fillLens(want) {
     const ls = lensFor(+$("#implD").value), pick = ls.includes(want) ? want : ls.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a);
@@ -2541,7 +2598,7 @@ const IMPL = (() => {
   }
   function nextFreeId() { const ids = new Set(list().map(i => i.id)); let k = 1; while (ids.has(k)) k++; return k; }
   function remove(im) { const l = list(); const i = l.indexOf(im || sel); if (i >= 0) l.splice(i, 1); if (sel === im || !im) sel = null; APP.dirty(); panel(); redrawAll(); }
-  function flip() { if (!sel) { alert("Select an implant first (click it)."); return; } sel.a = [sel.a[0], sel.a[1], -sel.a[2]]; APP.dirty(); panel(); redrawAll(); APP.status(`Implant #${sel.id} turned upside down.`); }      // the platform stays, the apex goes to the other side
+  function flip() { if (!sel) { alert("Select an implant first (click it)."); return; } sel.a = [sel.a[0], sel.a[1], -sel.a[2]]; APP.dirty(); panel(); redrawAll(); APP.status(`Implant #${numOf(sel)} turned upside down.`); }      // the platform stays, the apex goes to the other side
   function setSize() { if (!sel) return; sel.d = +$("#implD").value; sel.L = +$("#implL").value; APP.dirty(); panel(); redrawAll(); }
   // rotation of the whole jaw frame (step 4): carry implants along
   function transform(D, ctr) { for (const im of list()) { im.P = add(VOL.mat3vec(D, sub(im.P, ctr)), ctr); im.a = norm(VOL.mat3vec(D, im.a)); } }
@@ -2550,7 +2607,7 @@ const IMPL = (() => {
     const l = list();
     $("#implApply").disabled = !sel;
     el.innerHTML = l.length ? l.map(im => { const g = angles(im);
-      return `<div class="impl ${im === sel ? "sel" : ""}" data-id="${im.id}"><b>#${im.id}</b> Ø${fmtD(im.d)}×${im.L} · slice ${g.s}<br><span class="hint">tilt B-L ${g.bl.toFixed(0)}° · M-D ${g.md.toFixed(0)}°</span>
+      return `<div class="impl ${im === sel ? "sel" : ""}" data-id="${im.id}"><b>#${numOf(im)}</b> Ø${fmtD(im.d)}×${im.L} · slice ${g.s}<br><span class="hint">tilt B-L ${g.bl.toFixed(0)}° · M-D ${g.md.toFixed(0)}°</span>
         <button class="go" title="show this slice">↗</button><button class="del" title="delete">✕</button></div>`; }).join("") : '<span class="hint">No implants yet.</span>';
     el.querySelectorAll(".impl").forEach(d => {
       const im = l.find(x => x.id === +d.dataset.id);
@@ -2567,7 +2624,7 @@ const IMPL = (() => {
     $("#implFlip").addEventListener("click", flip);
     $("#implPlace").addEventListener("click", () => setTool(APP.tool === "implant" ? null : "implant"));
   }
-  return { tip, init, drawSlice, drawPano, down, move, up, hover, remove, flip, transform, panel, draw, apex, toSlice, toPano, visibleOnSlice, angles, homeSlice, label,
+  return { ordered, numOf, tip, init, drawSlice, drawPano, down, move, up, hover, remove, flip, transform, panel, draw, apex, toSlice, toPano, visibleOnSlice, angles, homeSlice, label,
     get sel() { return sel; }, clearSel() { sel = null; }, fmtD, LIB };
 })();
 
@@ -3349,6 +3406,8 @@ const IMGREP = (() => {
   const jawDir = () => st.jaw === "mandible" ? -1 : 1, dirOf = im => im.dir || jawDir();      // -1: apex down (lower jaw), 1: apex up
   function axis(im) { const dir = dirOf(im), v = [Math.tan(im.md * deg), Math.tan(im.bl * deg), dir], l = Math.hypot(...v); return v.map(x => x / l); }
   const mine = im => st.pages[im.pg] && P() && st.pages[im.pg].g === P().g;          // implants are shared by all pages of a report
+  const ordered = () => { const s = Math.sign((st.pages.find(q => q.g === P().g && q.pano) || { pano: { b: 1 } }).pano.b) || 1; return st.implants.filter(mine).sort((a, b) => s * (a.s - b.s) || a.id - b.id); };      // from left to right on the panorama
+  const numOf = im => ordered().indexOf(im) + 1;
   const home = (im, t) => t.slice === Math.round(im.s);
   // side view of the whole implant on a tile (platform p, apex q)
   const onTile = (im, t) => { const a = axis(im); return { p: tileToPx(t, im.u, im.z), q: tileToPx(t, im.u + im.L * a[1], im.z + im.L * a[2]) }; };
@@ -3383,7 +3442,7 @@ const IMGREP = (() => {
     overlay(ctx, p, 1 / view.z, true); TOUCH.loupe(ctx, cv); mbar();
   }
   // k = page px per screen px (line widths), live = editing handles
-  function overlay(g, p, k, live) {
+  function overlay(g, p, k, live, nums) {
     if (live && $("#imgShowCal").checked) {
       g.lineWidth = 2 * k;
       for (const t of p.tiles) { g.strokeStyle = "rgba(0,229,255,0.5)"; g.strokeRect(t.x, t.y, t.w, t.h); }
@@ -3394,7 +3453,7 @@ const IMGREP = (() => {
       const selected = im === st.sel;
       for (const t of p.tiles) { const c = section(im, t); if (c) cutShape(g, c, selected, k);
         if (home(im, t)) { const r = onTile(im, t); if (Math.abs(im.md) > 1 && live) outline(g, r, im.d * sc(), k); if (live && selected) handles(g, r, k, im.d * sc()); } }
-      const r = onPano(im); if (r) { g.save(); g.beginPath(); g.rect(0, p.pano.y0 - 60, p.W, p.pano.y1 - p.pano.y0 + 120); g.clip(); body(g, r.p, r.q, im.d * p.pano.pxMm, selected, live && selected, k); g.restore(); }
+      const r = onPano(im); if (r) { g.save(); g.beginPath(); g.rect(0, p.pano.y0 - 60, p.W, p.pano.y1 - p.pano.y0 + 120); g.clip(); body(g, r.p, r.q, im.d * p.pano.pxMm, selected, live && selected, k); PLAN.sizeText(g, r.p, r.q, im.d * p.pano.pxMm, im); if (nums) PLAN.numText(g, r.p, r.q, numOf(im), 40); g.restore(); }
     }
     for (const r of st.rulers.filter(r => r.page === st.cur)) ruler(g, r, k);
   }
@@ -3456,7 +3515,7 @@ const IMGREP = (() => {
       const im = { id: nextId(), pg: st.cur, s, u, z, bl: 0, md: 0, dir: jawDir(), d: +$("#imgD").value, L: +$("#imgL").value };
       st.implants.push(im); st.sel = im; st.tool = null; $("#imgPlace").classList.remove("on"); snap(); panel(); draw();
       const pgs = st.pages.map((p, i) => p.g === P().g && p.tiles.some(q => q.slice === s) ? i + 1 : 0).filter(Boolean);
-      APP.status(`Implant #${im.id} on slice ${s}${onP ? (pgs.length ? ` — check its position on the slice (page ${pgs[0]})` : " (this slice is not on the opened pages)") : ""}. Green point on the slice = bucco-lingual tilt, on the panorama = mesio-distal tilt.`); return;
+      APP.status(`Implant #${numOf(im)} on slice ${s}${onP ? (pgs.length ? ` — check its position on the slice (page ${pgs[0]})` : " (this slice is not on the opened pages)") : ""}. Green point on the slice = bucco-lingual tilt, on the panorama = mesio-distal tilt.`); return;
     }
     const h = hitImplant(x, y);
     if (h) { st.sel = h.im; drag = { ...h, last: [x, y] }; panel(); draw(); return; }
@@ -3492,7 +3551,7 @@ const IMGREP = (() => {
   function zoomAt(mx, my, f) {
     const nz = Math.max(0.05, Math.min(8, view.z * f)), k = nz / view.z; view.px = mx - (mx - view.px) * k; view.py = my - (my - view.py) * k; view.z = nz; draw(); }
   function tip(im, e) { const el = $("#tip"); if (!im) { el.style.display = "none"; return; }
-    el.innerHTML = `<b>Implant #${im.id}</b><br>Ø ${IMPL.fmtD(im.d)} × ${im.L} mm<br><span>slice ${Math.round(im.s)} · B-L ${im.bl.toFixed(0)}° · M-D ${im.md.toFixed(0)}°</span>`;
+    el.innerHTML = `<b>Implant #${numOf(im)}</b><br>Ø ${IMPL.fmtD(im.d)} × ${im.L} mm<br><span>slice ${Math.round(im.s)} · B-L ${im.bl.toFixed(0)}° · M-D ${im.md.toFixed(0)}°</span>`;
     el.style.display = "block"; el.style.left = (e.clientX + 16) + "px"; el.style.top = (e.clientY + 14) + "px"; }
   const nextId = () => { const ids = new Set(st.implants.map(i => i.id)); let k = 1; while (ids.has(k)) k++; return k; };
   function context(e) { e.preventDefault(); const [x, y] = toPage(e);
@@ -3516,7 +3575,7 @@ const IMGREP = (() => {
   // upside down: the platform stays where it is, the apex goes to the other side.  The next implants follow, because then the jaw was guessed wrong
   const setJaw = j => { G().jaw = j; G().jawSet = true; };
   function flip() { const im = st.sel; if (!im) { alert("Select an implant first (click it)."); return; } im.dir = -dirOf(im); let m = ""; if (G().jawSet !== true && im.dir !== jawDir()) { setJaw(im.dir < 0 ? "mandible" : "maxilla"); G().jawSet = "flip"; m = ` The next implants will be placed for the ${im.dir < 0 ? "lower" : "upper"} jaw.`; }
-    snap(); panel(); draw(); APP.status(`Implant #${im.id} turned upside down.${m}`); }
+    snap(); panel(); draw(); APP.status(`Implant #${numOf(im)} turned upside down.${m}`); }
   // ------------------------------------------------------------------ undo / redo (implants and rulers)
   function snap() { const j = JSON.stringify([st.implants, st.rulers]); if (!st.hist) st.hist = { a: [j], i: 0 }; else if (st.hist.a[st.hist.i] !== j) { st.hist.a.length = st.hist.i + 1; st.hist.a.push(j); st.hist.i++; } histUI(); }
   function step(d) { const h = st.hist; if (!h || h.i + d < 0 || h.i + d >= h.a.length) return; h.i += d; const id = st.sel && st.sel.id; [st.implants, st.rulers] = JSON.parse(h.a[h.i]); st.sel = st.implants.find(i => i.id === id) || null; histUI(); panel(); draw(); }
@@ -3536,7 +3595,7 @@ const IMGREP = (() => {
     $$("input[name=imgJaw]").forEach(r => r.checked = r.value === st.jaw);
     $("#imgLine1").value = p.pano ? p.pano.lines[0][0] : ""; $("#imgLine1").disabled = !p.pano;
     const l = st.implants.filter(mine);
-    $("#imgList").innerHTML = (l.length ? l.map(im => `<div class="impl ${im === st.sel ? "sel" : ""}" data-id="${im.id}"><b>#${im.id}</b> Ø${IMPL.fmtD(im.d)}×${im.L} · slice ${Math.round(im.s)}<br><span class="hint">tilt B-L ${im.bl.toFixed(0)}° · M-D ${im.md.toFixed(0)}°</span><button class="del">✕</button></div>`).join("") : '<span class="hint">No implants yet.</span>')
+    $("#imgList").innerHTML = (l.length ? ordered().map(im => `<div class="impl ${im === st.sel ? "sel" : ""}" data-id="${im.id}"><b>#${numOf(im)}</b> Ø${IMPL.fmtD(im.d)}×${im.L} · slice ${Math.round(im.s)}<br><span class="hint">tilt B-L ${im.bl.toFixed(0)}° · M-D ${im.md.toFixed(0)}°</span><button class="del">✕</button></div>`).join("") : '<span class="hint">No implants yet.</span>')
       + (st.groups.length > 1 ? `<span class="hint">${st.groups.length} different reports are open (their slice numbers overlap). Implants are shared only inside one report.</span>` : "");
     $$("#imgList .impl").forEach(d => { const im = l.find(x => x.id === +d.dataset.id);
       d.addEventListener("click", e => { if (e.target.classList.contains("del")) { st.implants.splice(st.implants.indexOf(im), 1); if (st.sel === im) st.sel = null; snap(); }
@@ -3549,15 +3608,22 @@ const IMGREP = (() => {
   function goImage() { APP.mode = "image"; document.body.classList.add("image"); $$(".step").forEach(s => s.style.display = s.id === "step-image" ? "flex" : "none"); $$(".stepbtn").forEach(b => b.classList.remove("on")); $("#jawBadge").textContent = "Report image"; setTimeout(() => { fit(); draw(); }, 0); }
 
   // ------------------------------------------------------------------ export
+  // last page(s) of the export: panorama, one slice per implant, list
+  function planPages(gr) {
+    const keep = st.cur, at = p => { st.cur = st.pages.indexOf(p); }; if (!gr.pages.length) return []; at(gr.pages[0]); const list = ordered(); if (!list.length) return [];
+    let head = null; const pp = gr.pages.find(p => p.pano && !p.pano.copied) || gr.pages.find(p => p.pano);
+    if (pp) { at(pp); const c = document.createElement("canvas"), y1 = Math.round(Math.min(pp.H, pp.pano.y1 + pp.W * 0.045, pp.tiles.length ? pp.tiles[0].y - 8 : 1e9)); c.width = pp.W; c.height = Math.max(y1, Math.round(pp.pano.y1)); const g = c.getContext("2d"); g.drawImage(pp.cv, 0, 0); overlay(g, pp, 1, false, true); head = c; }
+    const items = list.map((im, i) => { const p = gr.pages.find(p => p.tiles.some(t => home(im, t))), t = p && p.tiles.find(t => home(im, t)), any = t || (gr.pages.find(p => p.tiles.length) || { tiles: [{ w: 2, h: 3 }] }).tiles[0];
+      return { n: i + 1, slice: Math.round(im.s), im, bl: im.bl, md: im.md * (pp ? Math.sign(pp.pano.b) || 1 : 1), aspect: any.h / any.w, tile: (g, x, y, w, h) => { if (!t) return false; const back = st.cur; at(p); const s = Math.min(w / t.w, h / t.h); g.translate(x + (w - t.w * s) / 2, y); g.scale(s, s); g.translate(-t.x, -t.y); g.drawImage(p.cv, t.x, t.y, t.w, t.h, t.x, t.y, t.w, t.h); const r = onTile(im, t); body(g, r.p, r.q, im.d * sc(), false, false, 1); PLAN.axisLines(g, r.p, r.q, 1.6); st.cur = back; return true; } }; });
+    const jaws = new Set(list.map(im => dirOf(im))), out = PLAN.pages({ head, items, sub: `${list.length} implant${list.length > 1 ? "s" : ""}${jaws.size === 1 ? (jaws.has(-1) ? ", lower jaw" : ", upper jaw") : ""}, slices ${gr.S} mm apart`, version: APP_VERSION }); st.cur = keep; return out;
+  }
   async function exportAs(fmt) {
     busy(true, "Drawing the implants on the pages…");
     try {
       const outs = [];
       const keep = st.cur, sel = st.sel; st.sel = null;
-      for (let i = 0; i < st.pages.length; i++) { const p = st.pages[i]; st.cur = i; const list = st.implants.filter(mine), c = document.createElement("canvas"); c.width = p.W; c.height = p.H + (list.length ? 40 * list.length + 30 : 0);
-        const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.drawImage(p.cv, 0, 0); overlay(g, p, 1, false);
-        g.font = "bold 30px Arial"; g.fillStyle = "#9fd8ff"; list.forEach((im, k) => g.fillText(`Implant #${im.id}: Ø${IMPL.fmtD(im.d)} × ${im.L} mm, slice ${Math.round(im.s)}, tilt B-L ${im.bl.toFixed(0)}° M-D ${im.md.toFixed(0)}°`, 40, p.H + 40 + 40 * k));
-        outs.push(c); }
+      for (let i = 0; i < st.pages.length; i++) { const p = st.pages[i]; st.cur = i; const c = document.createElement("canvas"); c.width = p.W; c.height = p.H; const g = c.getContext("2d"); g.drawImage(p.cv, 0, 0); overlay(g, p, 1, false); outs.push(c); }
+      for (const gr of st.groups) outs.push(...planPages(gr));
       st.cur = keep; st.sel = sel;
       const base = (st.name || "report") + "_implants";
       if (fmt === "pdf" || fmt === "all") { const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
@@ -3622,7 +3688,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const deg = Math.PI / 180;
 
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.6.0";
 const APP = {
   S: null, tool: null, spaceDown: false, showMeas: true, showRulers: true, showImplants: true, showNerve: true, step: "open",
   win: { level: 0, width: 0.85 }, _dirty: false,
