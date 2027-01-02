@@ -131,7 +131,7 @@ const APPS = [
   },
   {
     id: "ast-yehud-upload", cat: "phone", icon: "🩻", name: "AST Yehud Upload",
-    desc: "צילום והעלאה של צילומי רנטגן וטפסי הסכמה ל-Google Drive של מרפאת AST יהוד.",
+    desc: "צילום והעלאה של צילומי רנטגן וטפסי הסכמה ל-Google Drive של מרפאת AST יהוד, ורישום טיפולים לכל מטופל בגיליון חודשי.",
     open: "https://duduyag.github.io/ast-yehud-upload/",
     steps: [
       "פותחים את הקישור באייפון ב-Safari.",
